@@ -805,7 +805,6 @@ const ADMIN_MAIN_TABS = [
   ['gateway','Gateway', ()=> adminGatewayCache.filter(u=>u.active_gateway).length],
   ['ads','Ads', null],
   ['broadcast','Broadcast', null],
-  ['whatsapp','WhatsApp', null],
   ['tickets','Tickets', ()=> adminTicketsCache.filter(t=>t.status!=='resolved').length],
   ['users','Users', ()=> adminUsersCache.length],
   ['crashes','Crashes', ()=> adminCrashCache.length],
@@ -1340,7 +1339,7 @@ function renderAdminGatewayUsage(list){
   renderAdminMainTabs();
   if(!el) return;
   if(!list){ el.innerHTML = `<div class="empty">Could not load gateway usage</div>`; return; }
-  const names = { razorpay:'Razorpay', youpi:'YouPI', upi:'UPI' };
+  const names = { razorpay:'Razorpay', upi:'UPI' };
   const connected = list.filter(u=>u.active_gateway);
   const notConnected = list.filter(u=>!u.active_gateway);
   el.innerHTML = `
@@ -1491,26 +1490,6 @@ async function doAdminBroadcast(){
     completeSendWait('Email broadcast sent!', resultMsg);
   } finally {
     setBtnBusy('admin-broadcast-btn', false);
-  }
-}
-async function doAdminBroadcastWhatsapp(){
-  hideAuthError('admin-wabroadcast-error');
-  $('admin-wabroadcast-result').textContent = '';
-  const body = $('admin-wabroadcast-body').value.trim();
-  const audience = $('admin-wabroadcast-audience').value;
-  if(!body){ showAuthError('admin-wabroadcast-error', 'Please write a message.'); return; }
-  setBtnBusy('admin-wabroadcast-btn', true, 'Sending\u2026');
-  showSendWait('Sending broadcast…', 'Delivering your WhatsApp message to recipients.');
-  try{
-    const { data, error } = await sb.functions.invoke('admin-broadcast-whatsapp', { body: { body, audience } });
-    if(error){ hideSendWait(); showAuthError('admin-wabroadcast-error', error.message || 'Something went wrong.'); return; }
-    const resultMsg = data && typeof data.sent==='number'
-    ? `Sent to ${data.sent} of ${data.total} matching user(s).` : 'Sent.';
-    $('admin-wabroadcast-result').textContent = resultMsg;
-    $('admin-wabroadcast-body').value = '';
-    completeSendWait('WhatsApp broadcast sent!', resultMsg);
-  } finally {
-    setBtnBusy('admin-wabroadcast-btn', false);
   }
 }
 let adminTicketsCache = [];
@@ -1705,7 +1684,7 @@ async function loadAdminGatewayFailures(){
 function renderAdminGatewayFailures(){
   const el = $('admin-gateway-failures');
   if(!el) return;
-  const names = { razorpay:'Razorpay', youpi:'YouPI' };
+  const names = { razorpay:'Razorpay', upi:'UPI' };
   const rows = adminFailuresCache.filter(g=>g.total_orders>0);
   if(!rows.length){ el.innerHTML = `<div class="empty">No gateway orders recorded yet.</div>`; return; }
   el.innerHTML = rows.map(g=>{
@@ -1774,19 +1753,6 @@ async function doAdminSendEmail(userId){
     adminEmailPrefillSubject = '';
   } finally {
     setBtnBusy('admin-email-btn', false);
-  }
-}
-async function doAdminSendWhatsapp(userId){
-  hideAuthError('admin-wa-error');
-  const msg = $('admin-wa-body').value.trim();
-  if(!msg){ showAuthError('admin-wa-error', 'Please write a message.'); return; }
-  setBtnBusy('admin-wa-btn', true, 'Sending\u2026');
-  try{
-    const { error } = await sb.functions.invoke('admin-send-whatsapp', { body: { user_id:userId, message:msg } });
-    if(error){ showAuthError('admin-wa-error', error.message || 'Something went wrong.'); return; }
-    $('admin-wa-body').value = '';
-  } finally {
-    setBtnBusy('admin-wa-btn', false);
   }
 }
 let adminDetailUserId = null;
@@ -1876,12 +1842,7 @@ function renderAdminUserDetail(){
 <div class="auth-error" id="admin-email-error"></div>
 <button class="btn" id="admin-email-btn" onclick="doAdminSendEmail('${u.id}')">Send Email</button>
 </div>
-<div class="section-head" style="padding-top:14px;"><h2>WhatsApp This User</h2></div>
-<div class="card">
-<div class="field" style="margin-bottom:8px;"><textarea id="admin-wa-body" rows="4" placeholder="Message"></textarea></div>
-<div class="auth-error" id="admin-wa-error"></div>
-<button class="btn" id="admin-wa-btn" onclick="doAdminSendWhatsapp('${u.id}')">Send WhatsApp</button>
-</div>`;
+`;
   if(!adminDetailData){
     html += `<div class="empty" style="margin-top:16px;">Loading history\u2026</div>`;
     body.innerHTML = html;
@@ -2158,15 +2119,6 @@ async function renderUpiQrOnPage(inv){
 }
 // ---------------- PDF / SHARE ----------------
 const pdfRupee = (n) => 'Rs. ' + _inr.format(Math.round(Number(n||0)));
-registerJobHandler('payment-notify', async (payload) => {
-  const { data: { session } } = await sb.auth.getSession();
-  const r = await fetch('https://notify-payment-received-production.up.railway.app', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (session?.access_token || '') },
-    body: JSON.stringify(payload)
-  });
-  if(!r.ok) throw new Error('notify failed ' + r.status);
-});
 const CANONICAL_APP_URL = 'https://stampbook.shop/app.html';
 function appBaseUrl(){
   return CANONICAL_APP_URL;
@@ -2615,13 +2567,11 @@ async function buildInvoicePDF(invId){
   }
   ty += 14;
   const merchantUpi = isMerchantUpiId(business.upi) ? business.upi.trim() : '';
-  if(merchantUpi || business.account){
+  if(merchantUpi){
     const detailsStartY = ty;
     doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(30,25,23);
     doc.text('Payment Details', mL, ty); ty += 15;
     doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(100,92,88);
-    if(business.bankName) { doc.text('Bank: '+business.bankName, mL, ty); ty+=13; }
-    if(business.account) { doc.text('A/C: '+business.account+(business.ifsc?'  ·  IFSC: '+business.ifsc:''), mL, ty); ty+=13; }
     if(merchantUpi) { doc.text('UPI: '+merchantUpi, mL, ty); ty+=13; }
     if(merchantUpi && inv.due>0){
       const qrAmount = inv.due.toFixed(2);
@@ -2775,53 +2725,7 @@ async function deleteInvoice(id){
 const CF_FUNCTIONS_BASE = 'https://sjrkoiypdhcrwzetijen.supabase.co/functions/v1';
 function payWithGateway(invId, btn){
   if(publicActiveGateway === 'upi') return payViaUpi(invId, btn);
-  if(publicActiveGateway === 'youpi') return payViaYoupi(invId, btn);
   return payViaRazorpay(invId, btn);
-}
-let youpiPollTimer = null;
-async function payViaYoupi(invId, btn){
-  setBtnLoading(btn, true);
-  // Open the tab synchronously so mobile browsers do not block it as a popup.
-  const win = window.open('', '_blank');
-  try{
-    const res = await fetch(CF_FUNCTIONS_BASE + '/youpi-create-order', {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ invoice_id: invId, return_url: location.href })
-      });
-    const order = await res.json();
-    if(!res.ok || order.error || !order.checkout_url){
-      if(win) win.close();
-      showToast(order.error || 'Could not start payment');
-      setBtnLoading(btn, false);
-      return;
-    }
-    if(win) win.location.href = order.checkout_url; else window.location.href = order.checkout_url;
-    setBtnLoading(btn, false);
-    showToast('Complete the payment in the new tab. This page updates automatically.');
-    startYoupiPolling(invId);
-  }catch(e){
-    console.error(e);
-    if(win) win.close();
-    showToast('Payment failed, please try again');
-    setBtnLoading(btn, false);
-  }
-}
-function startYoupiPolling(invId){
-  clearInterval(youpiPollTimer);
-  const stopAt = Date.now() + 15*60*1000;
-  youpiPollTimer = setInterval(async ()=>{
-    if(Date.now() > stopAt){ clearInterval(youpiPollTimer); return; }
-    if(document.visibilityState !== 'visible') return;
-    // Paid status only changes when the server verifies YouPI's signed webhook.
-    if(await loadPublicInvoice(invId)){
-      const inv = computeInvoice(getDisplayInvoice(invId));
-      if(inv && Number(inv.due) <= 0){
-        clearInterval(youpiPollTimer);
-        renderInvoiceDetail();
-        showToast('Payment received — thank you!');
-      }
-    }
-  }, 5000);
 }
 let upiAwaitingReturn = null;
 function payViaUpi(invId, btn){
@@ -3345,7 +3249,6 @@ async function savePayment(btn){
       }
     }
     logActivity('Payment received', rupee(amount)+' from '+(clientById(clientId)||{}).name, 'paid', 'payment');
-    enqueueJob('payment-notify', { payment_id: data.id });
     showToast('Payment recorded');
     goto('payments');
   } finally {
@@ -3630,9 +3533,6 @@ function renderBusinessSettings(){
   $('biz-address').value = business.address;
   $('biz-gstin').value = business.gstin;
   $('biz-pan').value = business.pan;
-  $('biz-bankname').value = business.bankName;
-  $('biz-account').value = business.account;
-  $('biz-ifsc').value = business.ifsc;
   $('biz-upi').value = business.upi;
   $('biz-prefix').value = business.prefix;
   $('biz-nextno').value = business.nextNo;
@@ -3769,9 +3669,6 @@ function saveBusiness(){
   business.address = $('biz-address').value;
   business.gstin = $('biz-gstin').value;
   business.pan = $('biz-pan').value;
-  business.bankName = $('biz-bankname').value;
-  business.account = $('biz-account').value;
-  business.ifsc = $('biz-ifsc').value;
   business.upi = $('biz-upi').value.trim();
   business.prefix = $('biz-prefix').value.trim() || business.prefix;
   business.nextNo = Number($('biz-nextno').value||business.nextNo);
@@ -3786,7 +3683,6 @@ function saveBusiness(){
 function renderGatewayFields(){
   const g = $('pg-gateway').value;
   $('pg-fields-razorpay').style.display = g==='razorpay' ? '' : 'none';
-  $('pg-fields-youpi').style.display = g==='youpi' ? '' : 'none';
   $('pg-fields-upi').style.display = g==='upi' ? '' : 'none';
   const note = $('pg-upi-note');
   if(g==='upi' && note){
@@ -3803,14 +3699,11 @@ async function renderPaymentGatewaySettings(){
   $('rp-keyid').value = pg?.razorpay_key_id || '';
   $('rp-secret').value = pg?.razorpay_key_secret || '';
   $('rp-mode').value = pg?.razorpay_is_live ? 'live' : 'test';
-  $('yp-url').value = pg?.youpi_base_url || '';
-  $('yp-merchant').value = pg?.youpi_merchant_id || '';
-  $('yp-secret').value = pg?.youpi_webhook_secret || '';
   const activeGateway = pg?.active_gateway || '';
   $('pg-gateway').value = activeGateway;
   renderGatewayFields();
   const pill = $('cf-status-pill');
-  const names = { razorpay:'Razorpay', youpi:'YouPI', upi:'UPI ID' };
+  const names = { razorpay:'Razorpay', upi:'UPI ID' };
   if(activeGateway){
     pill.textContent = names[activeGateway] + ' live on invoices';
     pill.className = 'pill Paid';
@@ -3829,19 +3722,6 @@ async function savePaymentGatewaySettings(){
     alert('Add your Razorpay Key ID and Key Secret before making it the active gateway.');
     return;
   }
-  const youpi_base_url = $('yp-url').value.trim().replace(/\/+$/,'');
-  const youpi_merchant_id = $('yp-merchant').value.trim();
-  const youpi_webhook_secret = $('yp-secret').value.trim();
-  if(activeGateway === 'youpi'){
-    if(!/^https:\/\/[^\s\/]+/i.test(youpi_base_url)){
-      alert('Enter your YouPI server URL starting with https://');
-      return;
-    }
-    if(!youpi_merchant_id || youpi_webhook_secret.length < 16){
-      alert('Add your YouPI Merchant ID and a Webhook Secret of at least 16 characters.');
-      return;
-    }
-  }
   if(activeGateway === 'upi' && !$('biz-upi').value.trim()){
     alert('Add a merchant UPI ID in Business Settings above before making it the active gateway.');
     return;
@@ -3853,7 +3733,6 @@ async function savePaymentGatewaySettings(){
   const { error: pgError } = await sb.from('payment_gateway_settings').upsert({
       user_id: currentAuth.id, active_gateway: activeGateway,
       razorpay_key_id, razorpay_key_secret, razorpay_is_live,
-      youpi_base_url, youpi_merchant_id, youpi_webhook_secret,
       updated_at: new Date().toISOString()
     }, { onConflict: 'user_id' });
   if(pgError){ alert('Could not save payment settings: '+pgError.message); return; }

@@ -291,26 +291,6 @@
       </div>
     </div>
 
-    <div id="admin-tab-whatsapp" style="display:none;">
-      <div class="section-head" style="padding-top:14px;"><h2>Broadcast WhatsApp</h2></div>
-      <div class="px">
-        <div class="card">
-          <div class="muted" style="font-size:11px;margin-bottom:8px;">Sent as a WhatsApp message to every matching user's registered WhatsApp number \u2014 also reaches suspended accounts, same as the email broadcast.</div>
-          <div class="field" style="margin-bottom:8px;"><textarea id="admin-wabroadcast-body" rows="3" placeholder="WhatsApp message this audience will receive"></textarea></div>
-          <div class="field" style="margin-bottom:8px;">
-            <label>Send to</label>
-            <select id="admin-wabroadcast-audience">
-              <option value="all">All Users</option>
-              <option value="active">Active Users Only</option>
-              <option value="suspended">Suspended Users Only</option>
-            </select>
-          </div>
-          <div class="auth-error" id="admin-wabroadcast-error"></div>
-          <div id="admin-wabroadcast-result" class="muted" style="font-size:11.5px;margin-bottom:8px;"></div>
-          <button class="btn" id="admin-wabroadcast-btn" onclick="doAdminBroadcastWhatsapp()">Send WhatsApp Broadcast</button>
-        </div>
-      </div>
-    </div>
 
     <div id="admin-tab-tickets" style="display:none;">
       <div class="section-head" style="padding-top:14px;"><h2>Support Tickets</h2></div>
@@ -536,7 +516,7 @@
         <div class="field"><label>Amount</label><input type="number" id="ap-amount" placeholder="0"></div>
       </div>
       <div class="field"><label>Payment Mode</label>
-        <select id="ap-mode"><option>UPI</option><option>Cash</option><option>Bank Transfer</option><option>Card</option></select>
+        <select id="ap-mode"><option>UPI</option><option>Razorpay</option></select>
       </div>
       <div class="field"><label>Transaction ID (Optional)</label><input id="ap-txn"></div>
       <div class="field"><label>Notes (Optional)</label><input id="ap-notes"></div>
@@ -686,11 +666,6 @@
         <div class="field"><label>GSTIN</label><input id="biz-gstin"></div>
         <div class="field"><label>PAN</label><input id="biz-pan"></div>
       </div>
-      <div class="field"><label>Bank Name</label><input id="biz-bankname"></div>
-      <div class="row">
-        <div class="field"><label>Account Number</label><input id="biz-account"></div>
-        <div class="field"><label>IFSC Code</label><input id="biz-ifsc"></div>
-      </div>
       <div class="field"><label>UPI ID</label><input id="biz-upi" placeholder="yourshop@bankname" autocapitalize="off" autocomplete="off" spellcheck="false"><div class="muted" style="font-size:11px;margin-top:4px;">Enter your merchant UPI ID. You can also use your own personal UPI ID here.</div></div>
       <div class="row">
         <div class="field"><label>Invoice Prefix</label><input id="biz-prefix"></div>
@@ -753,14 +728,13 @@
           <div style="font-size:14px;font-weight:800;">Online Payments</div>
           <span class="pill" id="cf-status-pill" style="border-color:var(--line);">Not connected</span>
         </div>
-        <div class="muted" style="font-size:12px;margin-top:4px;line-height:1.5;">Let clients pay your invoices online. Your own gateway account, your own money — StampBook never touches the funds. Pick one gateway to keep active at a time.</div>
+        <div class="muted" style="font-size:12px;margin-top:4px;line-height:1.5;">Let clients pay your invoices online. Your own gateway account, your own money — StampBook never touches the funds. Choose Razorpay or your UPI ID.</div>
         <div style="height:14px;"></div>
         <div class="field"><label>Payment Gateway</label>
           <select id="pg-gateway" onchange="renderGatewayFields()">
-            <option value="">None (offline payments only)</option>
+            <option value="">None</option>
             <option value="razorpay">Razorpay</option>
-            <option value="youpi">YouPI (self-hosted UPI)</option>
-            <option value="upi">Merchant UPI ID</option>
+            <option value="upi">UPI ID</option>
           </select>
         </div>
 
@@ -772,14 +746,6 @@
           </div>
         </div>
 
-        <div id="pg-fields-youpi" style="display:none;">
-          <div class="muted" style="font-size:12px;line-height:1.5;margin-bottom:10px;">Connect your own self-hosted YouPI PG server. Clients pay by UPI QR on your YouPI checkout page and the invoice is marked paid when your server sends a signed confirmation.</div>
-          <div class="field"><label>YouPI Server URL</label><input id="yp-url" placeholder="https://pay.yourdomain.com"></div>
-          <div class="field"><label>Merchant ID</label><input id="yp-merchant" placeholder="Merchant ID from YouPI admin"></div>
-          <div class="field"><label>Webhook Secret / API Key</label><input id="yp-secret" type="password" placeholder="Webhook secret from YouPI admin"></div>
-          <div class="muted" style="font-size:11.5px;line-height:1.5;">In YouPI admin set the webhook URL to <strong>https://sjrkoiypdhcrwzetijen.supabase.co/functions/v1/youpi-webhook</strong> and use the same secret here.</div>
-          <div class="muted" style="font-size:11.5px;line-height:1.5;color:var(--red);margin-top:8px;">YouPI confirms payments by reading bank SMS/email alerts. It is experimental and not a certified gateway, so check your bank statement for large amounts.</div>
-        </div>
 
         <div id="pg-fields-upi" style="display:none;">
           <div class="muted" style="font-size:12px;line-height:1.5;margin-bottom:10px;" id="pg-upi-note">
@@ -839,7 +805,7 @@
         <span class="l" style="gap:12px;"><span class="notif-badge" id="notifpref-icon-paymentOverdue"></span> Payment Overdue</span>
         <label class="toggle-switch"><input type="checkbox" id="notifpref-paymentOverdue" onchange="toggleNotifPref('paymentOverdue', this.checked)"><span class="slider"></span></label>
       </div>
-      <div class="muted" style="font-size:11px;line-height:1.5;margin-bottom:20px;">These switches control in-app notifications only. To turn off WhatsApp notifications, please contact the admin.</div>
+      <div class="muted" style="font-size:11px;line-height:1.5;margin-bottom:20px;">These switches control in-app notifications only.</div>
       <div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;margin:4px 0 8px;">Account &amp; Security</div>
       <div class="menurow">
         <span class="l" style="gap:12px;"><span class="notif-badge" id="notifpref-icon-loginSecurity"></span> Login &amp; Security Alerts</span>
@@ -1255,7 +1221,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="core.min.js?v=4"></script>
-<script src="app.min.js?v=4"></script>
+<script src="core.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
