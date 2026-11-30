@@ -4389,19 +4389,6 @@ goto = function(screen, opts){
       const blob = doc.output('blob');
       const data = await new Promise(function(res){
         const f = new FileReader();
-        f.onloadend = function(){ res(String(f.result).split(',')[1]);cd ~/StampBook
-cat >> app.js <<'EOF'
-
-(function(){
-  const cap = window.Capacitor;
-  if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
-  window.print = async function(){
-    try{
-      const r = await buildInvoicePDF(currentInvoiceId);
-      const doc = (r && typeof r.output === 'function') ? r : (r && r.doc);
-      const blob = doc.output('blob');
-      const data = await new Promise(function(res){
-        const f = new FileReader();
         f.onloadend = function(){ res(String(f.result).split(',')[1]); };
         f.readAsDataURL(blob);
       });
@@ -4412,4 +4399,105 @@ cat >> app.js <<'EOF'
       if(!/cancel/i.test(String(e && e.message))) alert('Print failed: ' + (e && e.message ? e.message : e));
     }
   };
+})();
+
+(function(){
+  const cap = window.Capacitor;
+  if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
+  const LN = cap.Plugins.LocalNotifications;
+  const App = cap.Plugins.App;
+  let busy = false, lastSig = '';
+
+  function nid(s, k){
+    let h = 7;
+    String(s).split('').forEach(function(c){ h = (h*31 + c.charCodeAt(0)) | 0; });
+    return (Math.abs(h) % 1000000) * 10 + k + 10;
+  }
+  function at9(dateStr, offset){
+    const d = new Date(String(dateStr).slice(0,10) + 'T09:00:00');
+    d.setDate(d.getDate() + offset);
+    return d;
+  }
+  async function ensurePerm(){
+    try{
+      let p = await LN.checkPermissions();
+      if(p.display !== 'granted') p = await LN.requestPermissions();
+      return p.display === 'granted';
+    }catch(e){ return false; }
+  }
+  async function clearPending(){
+    try{
+      const p = await LN.getPending();
+      if(p.notifications && p.notifications.length){
+        await LN.cancel({ notifications: p.notifications.map(function(n){ return { id:n.id }; }) });
+      }
+    }catch(e){}
+  }
+
+  async function syncSchedule(){
+    if(busy) return;
+    busy = true;
+    try{
+      await clearPending();
+      if(!getAuth()) return;
+      if(!(await ensurePerm())) return;
+      const now = new Date();
+      const list = [];
+      const invs = allInvoicesComputed();
+      invs.forEach(function(i){
+        if(!i.dueDate) return;
+        if(i.status !== 'Sent' && i.status !== 'Partial') return;
+        if(notifPrefs.paymentReminders){
+          const t = at9(i.dueDate, -1);
+          if(t > now) list.push({ id:nid(i.id,1), title:'Invoice Due', body:'Invoice #'+i.id+' is due tomorrow.', schedule:{ at:t, allowWhileIdle:true } });
+        }
+        if(notifPrefs.paymentOverdue){
+          const t = at9(i.dueDate, 1);
+          if(t > now) list.push({ id:nid(i.id,2), title:'Invoice Overdue', body:'Invoice #'+i.id+' is overdue.', schedule:{ at:t, allowWhileIdle:true } });
+        }
+      });
+      const n = invs.filter(function(i){ return i.status === 'Overdue'; }).length;
+      if(notifPrefs.paymentOverdue && n > 0){
+        list.push({ id:1, title:'Invoices Overdue', body: n + (n>1 ? ' invoices are' : ' invoice is') + ' overdue. Tap to review.', schedule:{ on:{ hour:9, minute:0 }, allowWhileIdle:true } });
+      }
+      if(list.length) await LN.schedule({ notifications: list });
+    }catch(e){} finally{ busy = false; }
+  }
+
+  function checkPayments(){
+    try{
+      const a = getAuth();
+      if(!a || !Array.isArray(payments)) return;
+      const key = 'sb_seen_payments_' + a.id;
+      const ids = payments.map(function(p){ return String(p.id); });
+      let seen = null;
+      try{ seen = JSON.parse(localStorage.getItem(key)); }catch(e){}
+      if(!Array.isArray(seen)){ localStorage.setItem(key, JSON.stringify(ids)); return; }
+      const fresh = payments.filter(function(p){ return seen.indexOf(String(p.id)) < 0; });
+      if(!fresh.length) return;
+      localStorage.setItem(key, JSON.stringify(ids));
+      if(!notifPrefs.paymentReceived) return;
+      ensurePerm().then(function(ok){
+        if(!ok) return;
+        LN.schedule({ notifications: fresh.slice(0,3).map(function(p, idx){
+          const c = clientById(p.clientId) || {};
+          return { id: (Date.now() % 2147480000) + idx, title:'Payment Received', body: rupee(p.amount) + ' payment received' + (c.name ? ' from ' + c.name : '') };
+        })});
+      });
+    }catch(e){}
+  }
+
+  function tick(){
+    try{
+      if(typeof dataLoading !== 'undefined' && dataLoading) return;
+      checkPayments();
+      const a = getAuth();
+      const sig = (a ? a.id : '') + JSON.stringify(notifPrefs) +
+        (a ? allInvoicesComputed().map(function(i){ return i.id+'|'+i.dueDate+'|'+i.status; }).join(',') : '');
+      if(sig !== lastSig){ lastSig = sig; syncSchedule(); }
+    }catch(e){}
+  }
+
+  setInterval(tick, 5000);
+  App.addListener('appStateChange', function(s){ if(s && s.isActive) tick(); });
 })();
