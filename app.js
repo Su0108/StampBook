@@ -3929,36 +3929,16 @@ async function finishBoot(){
 }
 finishBoot();
 window.addEventListener('beforeunload', ()=>{ saveState(); });
-let registerPhoneVerified = false;
-let registerPhoneVerifiedE164 = '';
 let registerEmailVerified = false;
 let registerEmailVerifiedFor = '';
 let regCaptchaToken = null;
-function onRegCaptchaSuccess(token){ regCaptchaToken = token; syncRegisterPhoneUI(); }
-function onRegCaptchaExpired(){ regCaptchaToken = null; syncRegisterPhoneUI(); }
+function onRegCaptchaSuccess(token){ regCaptchaToken = token; syncRegisterEmailUI(); }
+function onRegCaptchaExpired(){ regCaptchaToken = null; syncRegisterEmailUI(); }
 function resetRegCaptcha(){
   regCaptchaToken = null;
   if(window.turnstile && $('reg-turnstile')){
     try{ turnstile.reset('#reg-turnstile'); }catch(e){}
   }
-  syncRegisterPhoneUI();
-}
-function syncRegisterPhoneUI(){
-  const input = $('reg-phone');
-  const btn = $('reg-phone-verify-btn');
-  const status = $('reg-phone-status');
-  if(!input || !btn || !status) return;
-  if(registerPhoneVerified && toE164(input.value) !== registerPhoneVerifiedE164){
-    registerPhoneVerified = false;
-    registerPhoneVerifiedE164 = '';
-  }
-  btn.disabled = !PHONE_RE.test(input.value) || registerPhoneVerified || !regCaptchaToken;
-  btn.textContent = registerPhoneVerified ? 'Verified ✓' : 'Verify';
-  btn.classList.toggle('verified', registerPhoneVerified);
-  status.classList.toggle('verified', registerPhoneVerified);
-  status.innerHTML = registerPhoneVerified
-  ? '<span class="wa-otp-badge">✓ WhatsApp number verified</span>'
-  : (regCaptchaToken ? 'Verify this number with a 6-digit WhatsApp OTP.' : 'Please complete the CAPTCHA above first.');
   syncRegisterEmailUI();
 }
 function syncRegisterEmailUI(){
@@ -3971,99 +3951,61 @@ function syncRegisterEmailUI(){
     registerEmailVerified = false;
     registerEmailVerifiedFor = '';
   }
-  btn.disabled = !registerPhoneVerified || !EMAIL_RE.test(email) || registerEmailVerified;
+  btn.disabled = !EMAIL_RE.test(email) || registerEmailVerified || !regCaptchaToken;
   btn.textContent = registerEmailVerified ? 'Verified ✓' : 'Verify';
   btn.classList.toggle('verified', registerEmailVerified);
   status.classList.toggle('verified', registerEmailVerified);
   status.innerHTML = registerEmailVerified
   ? '<span class="wa-otp-badge">✓ Email verified</span>'
-  : (registerPhoneVerified ? 'Verify this email with a 6-digit code.' : 'Verify your WhatsApp number first.');
+  : (regCaptchaToken ? 'Verify this email with a 6-digit code.' : 'Please complete the CAPTCHA above first.');
 }
 function syncLoginIdentifierUI(){
-  const input = $('login-identifier');
   const note = $('login-note');
-  if(!input || !note) return;
-  const raw = input.value.trim();
-  if(PHONE_RE.test(raw)){
-    note.textContent = 'A 6-digit OTP will be sent to your WhatsApp number.';
-  } else if(EMAIL_RE.test(raw.toLowerCase())){
-    note.textContent = 'A 6-digit OTP will be sent to your email.';
-  } else {
-    note.textContent = 'A 6-digit OTP will be sent to your WhatsApp number or email.';
-  }
+  if(note) note.textContent = 'A 6-digit OTP will be sent to your email address.';
 }
 async function doSendLoginOtp(){
   hideAuthError('login-error');
-  const raw = $('login-identifier').value.trim();
-  const isPhone = PHONE_RE.test(raw);
-  const isEmail = EMAIL_RE.test(raw.toLowerCase());
-  if(!isPhone && !isEmail){
-    showAuthError('login-error','Please enter a valid 10-digit WhatsApp number or email address.');
+  const email = $('login-identifier').value.trim().toLowerCase();
+  if(!EMAIL_RE.test(email)){
+    showAuthError('login-error','Please enter a valid email address.');
     return;
   }
   const rl = rateLimit('otp-login', 5, 10*60*1000);
   if(!rl.ok){ showAuthError('login-error','Too many attempts. Please try again in '+Math.ceil(rl.retryAfterSec/60)+' min.'); return; }
   setBtnBusy('login-btn',true,'Sending OTP…');
   try{
-    if(isPhone){
-      const phone = toE164(raw);
-      const {error} = await sb.auth.signInWithOtp({
-          phone,
-          options:{shouldCreateUser:false, channel:'whatsapp'}
-        });
-      if(error){
-        console.error('[login phone] signInWithOtp error:', error.status, error.message, error);
-        showAuthError('login-error',
-          'No account was found for this number. <button class="link-inline" onclick="goto(\'register\')">Register instead</button>'
-          + '<div style="margin-top:8px;font-size:11px;opacity:.75;">Debug: ' + (error.status||'') + ' ' + (error.message||'unknown error') + '</div>');
-        return;
-      }
-      otpContext = {purpose:'login-phone',phone};
-    } else {
-      const email = raw.toLowerCase();
-      const {error} = await sb.auth.signInWithOtp({
-          email,
-          options:{shouldCreateUser:false}
-        });
-      if(error){
-        console.error('[login email] signInWithOtp error:', error.status, error.message, error);
-        showAuthError('login-error',
-          'No account was found for this email. <button class="link-inline" onclick="goto(\'register\')">Register instead</button>'
-          + '<div style="margin-top:8px;font-size:11px;opacity:.75;">Debug: ' + (error.status||'') + ' ' + (error.message||'unknown error') + '</div>');
-        return;
-      }
-      otpContext = {purpose:'login-email',email};
+    const {error} = await sb.auth.signInWithOtp({
+        email,
+        options:{shouldCreateUser:false}
+      });
+    if(error){
+      console.error('[login email] signInWithOtp error:', error.status, error.message, error);
+      showAuthError('login-error',
+        'No account was found for this email. <button class="link-inline" onclick="goto(\'register\')">Register instead</button>'
+        + '<div style="margin-top:8px;font-size:11px;opacity:.75;">Debug: ' + (error.status||'') + ' ' + (error.message||'unknown error') + '</div>');
+      return;
     }
+    otpContext = {purpose:'login-email',email};
     goto('otp');
   }finally{
     setBtnBusy('login-btn',false);
   }
 }
-// Registration OTPs go through the `register-otp` Edge Function, which checks the
-// Turnstile CAPTCHA on the server, creates the user, and sends the WhatsApp OTP.
-// Returns {error} where error is a message string (or null on success).
-async function callRegisterOtp(payload){
-  try{
-    const {data, error} = await sb.functions.invoke('register-otp', {body: payload});
-    if(error) return {error: error.message || 'Could not reach the server. Please try again.'};
-    if(!data || data.ok !== true) return {error: (data && data.error) || 'Could not send WhatsApp OTP. Please try again.'};
-    return {error: null};
-  }catch(e){
-    return {error: (e && e.message) || 'Could not reach the server. Please try again.'};
-  }
-}
-async function startRegisterPhoneVerification(){
+// Registration: the email OTP itself creates the auth user (shouldCreateUser:true).
+// The Turnstile token is verified server-side by Supabase Auth (CAPTCHA protection
+// must be enabled in Supabase → Authentication → Attack Protection).
+async function startRegisterEmailVerification(){
   hideAuthError('reg-error');
   const name = $('reg-name').value.trim();
   const designation = $('reg-designation').value.trim();
   const phoneRaw = $('reg-phone').value.trim();
   const email = $('reg-email').value.trim().toLowerCase();
-  if(!name || !designation || !phoneRaw || !email){
-    showAuthError('reg-error','Please fill in your name, designation, WhatsApp number and email first.');
+  if(!name || !designation || !email){
+    showAuthError('reg-error','Please fill in your name, designation and email first.');
     return;
   }
-  if(!PHONE_RE.test(phoneRaw)){
-    showAuthError('reg-error','Please enter a valid 10-digit WhatsApp number.');
+  if(phoneRaw && !PHONE_RE.test(phoneRaw)){
+    showAuthError('reg-error','Please enter a valid 10-digit phone number, or leave it empty.');
     return;
   }
   if(!EMAIL_RE.test(email)){
@@ -4072,57 +4014,6 @@ async function startRegisterPhoneVerification(){
   }
   if(!regCaptchaToken){
     showAuthError('reg-error','Please complete the CAPTCHA first.');
-    return;
-  }
-  const phone = toE164(phoneRaw);
-  setBtnBusy('reg-phone-verify-btn',true,'Sending…');
-  try{
-    const {data:existingByEmail, error:dupError} = await sb
-    .from('profiles')
-    .select('id')
-    .ilike('email', email)
-    .maybeSingle();
-    if(dupError){
-      showAuthError('reg-error', dupError.message || 'Could not verify the email. Please try again.');
-      return;
-    }
-    if(existingByEmail){
-      showAuthError('reg-error',
-        'This email is already registered. <button class="link-inline" onclick="goto(\'login\')">Log in instead</button>');
-      return;
-    }
-    const {error: regErr} = await callRegisterOtp({
-      action:'start', phone, phoneRaw, name, designation, email,
-      captchaToken: regCaptchaToken
-    });
-    resetRegCaptcha();
-    if(regErr){
-      showAuthError('reg-error',
-        /already|registered|exists|duplicate key|unique constraint/i.test(regErr)
-        ? 'This WhatsApp number or email is already registered. <button class="link-inline" onclick="goto(\'login\')">Log in instead</button>'
-        : regErr);
-      return;
-    }
-    otpContext = {
-      purpose:'register-phone',
-      phone,
-      pendingProfile:{name,designation,phone:phoneRaw,email}
-    };
-    goto('otp');
-  }finally{
-    setBtnBusy('reg-phone-verify-btn',false);
-    syncRegisterPhoneUI();
-  }
-}
-async function startRegisterEmailVerification(){
-  hideAuthError('reg-error');
-  if(!registerPhoneVerified){
-    showAuthError('reg-error','Please verify your WhatsApp number first.');
-    return;
-  }
-  const email = $('reg-email').value.trim().toLowerCase();
-  if(!EMAIL_RE.test(email)){
-    showAuthError('reg-error','Please enter a valid email address.');
     return;
   }
   setBtnBusy('reg-email-verify-btn',true,'Sending…');
@@ -4141,7 +4032,11 @@ async function startRegisterEmailVerification(){
         'This email is already registered. <button class="link-inline" onclick="goto(\'login\')">Log in instead</button>');
       return;
     }
-    const {error} = await sb.auth.updateUser({email});
+    const {error} = await sb.auth.signInWithOtp({
+      email,
+      options:{shouldCreateUser:true, captchaToken: regCaptchaToken}
+    });
+    resetRegCaptcha();
     if(error){
       showAuthError('reg-error',
         /already|registered|exists|duplicate key|unique constraint/i.test(error.message||'')
@@ -4150,13 +4045,9 @@ async function startRegisterEmailVerification(){
       return;
     }
     otpContext = {
-      purpose:'register-email-change',
+      purpose:'register-email',
       email,
-      pendingProfile:{
-        name: $('reg-name').value.trim(),
-        designation: $('reg-designation').value.trim(),
-        phone: $('reg-phone').value.trim()
-      }
+      pendingProfile:{name,designation,phone:phoneRaw,email}
     };
     goto('otp');
   }finally{
@@ -4170,12 +4061,12 @@ async function completeRegistration(){
   const designation = $('reg-designation').value.trim();
   const phone = $('reg-phone').value.trim();
   const email = $('reg-email').value.trim().toLowerCase();
-  if(!name || !designation || !phone || !email){
-    showAuthError('reg-error','Please fill in all fields.');
+  if(!name || !designation || !email){
+    showAuthError('reg-error','Please fill in your name, designation and email.');
     return;
   }
-  if(!PHONE_RE.test(phone) || !registerPhoneVerified || registerPhoneVerifiedE164 !== toE164(phone)){
-    showAuthError('reg-error','Please verify your WhatsApp number first.');
+  if(phone && !PHONE_RE.test(phone)){
+    showAuthError('reg-error','Please enter a valid 10-digit phone number, or leave it empty.');
     return;
   }
   if(!EMAIL_RE.test(email)){
@@ -4190,20 +4081,19 @@ async function completeRegistration(){
   try{
     const session = (await sb.auth.getSession()).data.session;
     if(!session){
-      showAuthError('reg-error','Your verification session expired. Please verify the number again.');
-      registerPhoneVerified=false;
+      showAuthError('reg-error','Your verification session expired. Please verify the email again.');
       registerEmailVerified=false;
-      syncRegisterPhoneUI();
+      registerEmailVerifiedFor='';
+      syncRegisterEmailUI();
       return;
     }
-    const pending = {name,designation,phone,email};
     const {error:upsertError} = await sb.from('profiles').upsert({
         id:session.user.id,
         email,
         name,
         designation,
         phone,
-        phone_verified:true,
+        phone_verified:false,
         email_verified:true
       },{onConflict:'id'});
     if(upsertError){
@@ -4219,8 +4109,6 @@ async function completeRegistration(){
     paintStaticChrome();
     logLoginEvent('login');
     otpContext=null;
-    registerPhoneVerified=false;
-    registerPhoneVerifiedE164='';
     registerEmailVerified=false;
     registerEmailVerifiedFor='';
     history.replaceState({screen:currentAuth.role==='admin'?'admin':'home'},'', '#/'+(currentAuth.role==='admin'?'admin':'home'));
@@ -4234,21 +4122,11 @@ async function completeRegistration(){
 function renderOtpScreen(){
   if(!otpContext){ goto('login'); return; }
   hideAuthError('otp-error');
-  const isEmail = otpContext.purpose==='login-email' || otpContext.purpose==='register-email-change';
-  const isRegister = otpContext.purpose==='register-phone' || otpContext.purpose==='register-email-change';
-  if(isEmail){
-    $('otp-title').textContent =
-    otpContext.purpose==='register-email-change' ? 'Verify your email' : 'Enter login code';
-    $('otp-subtitle').innerHTML =
-    'Enter the 6-digit code sent to <span style="color:var(--ink);font-weight:700;">'+otpContext.email+'</span>';
-    $('otp-devnote').textContent = '';
-  } else {
-    $('otp-title').textContent = isRegister ? 'Verify your WhatsApp' : 'Enter WhatsApp OTP';
-    $('otp-subtitle').innerHTML =
-    'Enter the 6-digit code sent via WhatsApp to <span style="color:var(--ink);font-weight:700;">'+otpContext.phone+'</span>';
-    $('otp-devnote').innerHTML =
-    '<span class="wa-otp-badge">WhatsApp OTP</span> · 6 digits';
-  }
+  const isRegister = otpContext.purpose==='register-email';
+  $('otp-title').textContent = isRegister ? 'Verify your email' : 'Enter login code';
+  $('otp-subtitle').innerHTML =
+  'Enter the 6-digit code sent to <span style="color:var(--ink);font-weight:700;">'+esc(otpContext.email)+'</span>';
+  $('otp-devnote').textContent = '';
   clearOtpInputs();
   setupOtpInputBehavior();
   startOtpResendCountdown();
@@ -4256,7 +4134,7 @@ function renderOtpScreen(){
   if(boxes[0]) boxes[0].focus();
   const switchBtn=$('otp-switch-btn');
   if(switchBtn){
-    switchBtn.textContent = isRegister ? 'Back to registration' : (isEmail ? 'Use a different email' : 'Use a different number');
+    switchBtn.textContent = isRegister ? 'Back to registration' : 'Use a different email';
     switchBtn.onclick=()=>{ if(isRegister) otpContext=null; goto(isRegister?'register':'login'); };
   }
 }
@@ -4265,33 +4143,26 @@ async function doResendOtp(){
   const rl = rateLimit('otp-resend', 5, 10*60*1000);
   if(!rl.ok){ showAuthError('otp-error','Too many resend attempts. Try again in '+Math.ceil(rl.retryAfterSec/60)+' min.'); return; }
   setBtnBusy('otp-resend-btn',true,'Resending…');
-  let error=null;
-  if(otpContext.purpose==='register-phone'){
-    const {error: resendErr} = await callRegisterOtp({action:'resend', phone:otpContext.phone});
-    error = resendErr ? {message: resendErr} : null;
-  }else if(otpContext.purpose==='login-phone'){
-    ({error}=await sb.auth.signInWithOtp({
-          phone:otpContext.phone,
-          options:{shouldCreateUser:false,channel:'whatsapp'}
-        }));
-  }else if(otpContext.purpose==='login-email'){
-    ({error}=await sb.auth.signInWithOtp({
-          email:otpContext.email,
-          options:{shouldCreateUser:false}
-        }));
-  }else if(otpContext.purpose==='register-email-change'){
-    ({error}=await sb.auth.updateUser({email:otpContext.email}));
-  }
+  const isRegister = otpContext.purpose==='register-email';
+  // The registration CAPTCHA token is single-use, so a resend here goes without one;
+  // if Supabase demands a fresh CAPTCHA, the user is sent back to the form.
+  const {error} = await sb.auth.signInWithOtp({
+    email:otpContext.email,
+    options:{shouldCreateUser:isRegister}
+  });
   setBtnBusy('otp-resend-btn',false);
   if(error){
-    showAuthError('otp-error',error.message||'Could not resend the code.');
+    showAuthError('otp-error',
+      (isRegister && /captcha/i.test(error.message||''))
+      ? 'Please go back to registration and complete the CAPTCHA again to get a new code.'
+      : (error.message||'Could not resend the code.'));
     return;
   }
   clearOtpInputs();
   startOtpResendCountdown();
   const boxes=document.querySelectorAll('.otp-box');
   if(boxes[0]) boxes[0].focus();
-  showToast('WhatsApp OTP resent');
+  showToast('OTP resent to your email');
 }
 async function doVerifyOtp(){
   if(!otpContext) return;
@@ -4303,75 +4174,25 @@ async function doVerifyOtp(){
   }
   setBtnBusy('otp-verify-btn',true,'Verifying…');
   try{
-    const verifyArgs = (otpContext.purpose==='login-email')
-    ? {email:otpContext.email, token:code, type:'email'}
-    : (otpContext.purpose==='register-email-change')
-    ? {email:otpContext.email, token:code, type:'email_change'}
-    : {phone:otpContext.phone, token:code, type:'sms'};
-    const {data,error}=await sb.auth.verifyOtp(verifyArgs);
+    const {error}=await sb.auth.verifyOtp({email:otpContext.email, token:code, type:'email'});
     if(error){
       showAuthError('otp-error',/expired/i.test(error.message||'')
         ? 'This OTP has expired. Please resend a new one.'
         : 'Incorrect OTP. Please try again.');
       return;
     }
-    if(otpContext.purpose==='register-email-change'){
-      const p = otpContext.pendingProfile || {};
-      const session = (await sb.auth.getSession()).data.session;
-      if(!session){
-        showAuthError('otp-error','Your verification session expired. Please start registration again.');
-        otpContext=null;
-        goto('register');
-        return;
-      }
-      const {error:upsertError} = await sb.from('profiles').upsert({
-          id:session.user.id,
-          email:otpContext.email,
-          name:p.name,
-          designation:p.designation,
-          phone:p.phone,
-          phone_verified:true,
-          email_verified:true
-        },{onConflict:'id'});
-      if(upsertError){
-        showAuthError('otp-error', upsertError.message || 'Could not save your profile. Please try again.');
-        return;
-      }
-      clearInterval(otpResendTimer);
-      otpContext=null;
-      registerPhoneVerified=false;
-      registerPhoneVerifiedE164='';
-      registerEmailVerified=false;
-      registerEmailVerifiedFor='';
-      await refreshAuthFromSession();
-      if(!currentAuth){
-        showAuthError('otp-error',accountSuspended?'Your account has been suspended. Please contact support.':'Could not load your account. Please try again.');
-        return;
-      }
-      try{ await fetchAllData(); }
-      catch(e){
-        reportCrash(e && e.message, e && e.stack, 'otp');
-      }
-      paintStaticChrome();
-      const target=currentAuth.role==='admin'?'admin':'home';
-      history.replaceState({screen:target},'', '#/'+target);
-      showToast('Account created');
-      logNotifEvent('accountUpdates', 'Email Updated', 'The email address on your account was changed.');
-      goto(target,{fromPopstate:true});
-      return;
-    }
-    if(otpContext.purpose==='register-phone'){
+    if(otpContext.purpose==='register-email'){
       const p=otpContext.pendingProfile;
-      registerPhoneVerified=true;
-      registerPhoneVerifiedE164=otpContext.phone;
+      registerEmailVerified=true;
+      registerEmailVerifiedFor=otpContext.email;
       clearInterval(otpResendTimer);
       otpContext=null;
       $('reg-phone').value=p.phone;
       $('reg-name').value=p.name;
       $('reg-designation').value=p.designation;
       $('reg-email').value=p.email;
-      syncRegisterPhoneUI();
-      showToast('WhatsApp number verified');
+      syncRegisterEmailUI();
+      showToast('Email verified');
       goto('register');
       return;
     }
@@ -4464,7 +4285,7 @@ async function doVerifyOtp(){
 const _originalGoto = goto;
 goto = function(screen, opts){
   if(screen==='register'){
-    setTimeout(syncRegisterPhoneUI,0);
+    setTimeout(syncRegisterEmailUI,0);
   }
   return _originalGoto(screen, opts);
 };

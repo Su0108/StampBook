@@ -64,16 +64,17 @@
     <div class="login-wrap">
       <div class="logo-wrap"><img src="" id="login-logo-img" alt="StampBook" /></div>
       <h1>Welcome back</h1>
-      <p>Login with your WhatsApp number or email</p>
+      <p>Login with your email address</p>
       <div class="auth-error" id="login-error"></div>
       <div class="field">
-        <label>WhatsApp Number or Email</label>
-        <input id="login-identifier" type="text" inputmode="text" maxlength="254"
-          placeholder="10-digit mobile number or email" autocomplete="username"
+        <label>Email Address</label>
+        <input id="login-identifier" type="email" inputmode="email" maxlength="254"
+          placeholder="you@example.com" autocomplete="email"
+          autocapitalize="off" spellcheck="false"
           oninput="syncLoginIdentifierUI()">
       </div>
       <button class="btn" id="login-btn" onclick="doSendLoginOtp()">Send OTP</button>
-      <div class="login-note" id="login-note">A 6-digit OTP will be sent to your WhatsApp number or email.</div>
+      <div class="login-note" id="login-note">A 6-digit OTP will be sent to your email address.</div>
       <div class="switch-row">New here? <button onclick="goto('register')">Create an account</button></div>
       <div class="login-support">
         <div class="login-support-title" id="login-support-toggle" onclick="toggleLoginSupport()">
@@ -99,7 +100,7 @@
     <div class="login-wrap">
       <div class="logo-wrap"><img src="" id="register-logo-img" alt="StampBook" /></div>
       <h1>Create your account</h1>
-      <p>Register with your WhatsApp number</p>
+      <p>Register with your email address</p>
       <div class="auth-error" id="reg-error"></div>
 
       <div class="field"><label>Full Name</label>
@@ -111,29 +112,26 @@
       </div>
 
       <div class="field">
-        <label>WhatsApp Number</label>
-        <div class="verify-phone-row">
-          <input id="reg-phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10"
-            placeholder="10-digit mobile number" autocomplete="tel"
-            oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10); syncRegisterPhoneUI();">
-          <button type="button" class="verify-phone-btn" id="reg-phone-verify-btn" onclick="startRegisterPhoneVerification()">Verify</button>
-        </div>
-        <div class="phone-verify-status" id="reg-phone-status">Verify this number with a 6-digit WhatsApp OTP.</div>
+        <label>Phone Number (Optional)</label>
+        <input id="reg-phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10"
+          placeholder="10-digit mobile number" autocomplete="tel"
+          oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10);">
       </div>
 
       <div class="field">
         <label>Email Address</label>
         <div class="verify-phone-row">
-          <input id="reg-email" type="email" placeholder="you@example.com" autocomplete="email"
+          <input id="reg-email" type="email" inputmode="email" placeholder="you@example.com" autocomplete="email"
+            autocapitalize="off" spellcheck="false"
             oninput="syncRegisterEmailUI();">
           <button type="button" class="verify-phone-btn" id="reg-email-verify-btn" onclick="startRegisterEmailVerification()">Verify</button>
         </div>
-        <div class="phone-verify-status" id="reg-email-status">Verify your WhatsApp number first.</div>
+        <div class="phone-verify-status" id="reg-email-status">Please complete the CAPTCHA above first.</div>
       </div>
 
       <!-- No account is created and nothing (name/phone/email) is written
            to the database until this CAPTCHA is solved — the token it
-           produces is required by startRegisterPhoneVerification() before
+           produces is required by startRegisterEmailVerification() before
            it will call sb.auth.signInWithOtp(), which is the actual
            account-creation step. Verified server-side by Supabase Auth,
            not just in this page's JS, so it can't be bypassed by calling
@@ -145,7 +143,7 @@
       </div>
 
       <button class="btn" id="register-btn" onclick="completeRegistration()">Create Account</button>
-      <div class="login-note">Complete the CAPTCHA, then phone and email verification, before creating your account.</div>
+      <div class="login-note">Complete the CAPTCHA and email verification before creating your account.</div>
       <div class="switch-row">Already have an account? <button onclick="goto('login')">Log in</button></div>
     </div>
   </div>
