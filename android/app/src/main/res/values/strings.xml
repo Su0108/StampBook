@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">StampBook</string>
+    <string name="title_activity_main">StampBook</string>
+    <string name="package_name">com.su0108.stampbook</string>
+    <string name="custom_url_scheme">com.su0108.stampbook</string>
+</resources>
