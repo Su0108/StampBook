@@ -4378,3 +4378,38 @@ goto = function(screen, opts){
     if(r && r.url) openLink(r.url);
   }).catch(function(){});
 })();
+
+(function(){
+  const cap = window.Capacitor;
+  if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
+  window.print = async function(){
+    try{
+      const r = await buildInvoicePDF(currentInvoiceId);
+      const doc = (r && typeof r.output === 'function') ? r : (r && r.doc);
+      const blob = doc.output('blob');
+      const data = await new Promise(function(res){
+        const f = new FileReader();
+        f.onloadend = function(){ res(String(f.result).split(',')[1]);cd ~/StampBook
+cat >> app.js <<'EOF'
+
+(function(){
+  const cap = window.Capacitor;
+  if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
+  window.print = async function(){
+    try{
+      const r = await buildInvoicePDF(currentInvoiceId);
+      const doc = (r && typeof r.output === 'function') ? r : (r && r.doc);
+      const blob = doc.output('blob');
+      const data = await new Promise(function(res){
+        const f = new FileReader();
+        f.onloadend = function(){ res(String(f.result).split(',')[1]); };
+        f.readAsDataURL(blob);
+      });
+      const name = 'StampBook-Invoice-' + Date.now() + '.pdf';
+      const w = await cap.Plugins.Filesystem.writeFile({ path: name, data: data, directory: 'CACHE' });
+      await cap.Plugins.Share.share({ title: 'Invoice', url: w.uri, dialogTitle: 'Print or share invoice' });
+    }catch(e){
+      if(!/cancel/i.test(String(e && e.message))) alert('Print failed: ' + (e && e.message ? e.message : e));
+    }
+  };
+})();
