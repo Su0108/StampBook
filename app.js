@@ -1225,7 +1225,7 @@ async function downloadAdsInvoice(){
   if(!lastAdsPurchase) lastAdsPurchase = loadLastAdsPurchase();
   if(!lastAdsPurchase) return;
   const doc = await buildAdsInvoicePDF(lastAdsPurchase);
-  doc.save('StampBook-AdsInvoice-'+lastAdsPurchase.invoiceNo+'.pdf');
+  saveDoc(doc, 'StampBook-AdsInvoice-'+lastAdsPurchase.invoiceNo+'.pdf');
 }
 // Platform-wide "Monthly Revenue" chart — billed totals grouped by invoice
 // month across every user, cancelled invoices excluded. Same grouping and
@@ -2628,7 +2628,7 @@ function downloadInvoicePDF(invId, btn){
   setTimeout(async ()=>{
       try{
         const doc = await buildInvoicePDF(invId);
-        doc.save(invId + '.pdf');
+        saveDoc(doc, invId + '.pdf');
         showToast('PDF downloaded');
       }catch(e){
         console.error(e);
@@ -4289,3 +4289,33 @@ goto = function(screen, opts){
   }
   return _originalGoto(screen, opts);
 };
+(function(){
+  const cap = window.Capacitor;
+  const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  function toBase64(blob){
+    return new Promise(function(r){
+      const f = new FileReader();
+      f.onloadend = function(){ r(String(f.result).split(',')[1]); };
+      f.readAsDataURL(blob);
+    });
+  }
+  async function saveNative(blob, name){
+    const FS = cap.Plugins.Filesystem;
+    try { await FS.requestPermissions(); } catch(e){}
+    const data = await toBase64(blob);
+    await FS.writeFile({ path: 'StampBook/' + name, data: data, directory: 'DOCUMENTS', recursive: true });
+    try {
+      await cap.Plugins.LocalNotifications.schedule({ notifications: [{
+        id: Date.now() % 2147483647,
+        title: 'PDF saved',
+        body: name + ' saved in Documents/StampBook'
+      }]});
+    } catch(e){}
+  }
+  window.saveDoc = function(doc, name){
+    if(!native){ doc.save(name); return; }
+    saveNative(doc.output('blob'), name).catch(function(e){
+      alert('PDF save failed: ' + (e && e.message ? e.message : e));
+    });
+  };
+})();
