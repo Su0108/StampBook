@@ -4333,9 +4333,13 @@ goto = function(screen, opts){
   window.addEventListener('popstate', function(){ if(depth>0) depth--; });
 
   function closeOverlay(){
-    const ov = document.querySelector('#plus-overlay.active');
-    if(ov){ closePlusSheet(); return true; }
-    return false;
+    const list = document.querySelectorAll('[id$="-overlay"].active');
+    if(!list.length) return false;
+    const ov = list[list.length-1];
+    if(/wait/.test(ov.id)) return true;
+    if(ov.id === 'plus-overlay'){ closePlusSheet(); return true; }
+    ov.classList.remove('active');
+    return true;
   }
 
   App.addListener('backButton', function(){
