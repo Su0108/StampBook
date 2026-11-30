@@ -4347,3 +4347,34 @@ goto = function(screen, opts){
     else { goto('home'); }
   });
 })();
+
+(function(){
+  const cap = window.Capacitor;
+  if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
+  const App = cap.Plugins.App;
+
+  function hashOf(url){
+    try{
+      const i = String(url).indexOf('#/');
+      return i >= 0 ? String(url).slice(i) : null;
+    }catch(e){ return null; }
+  }
+
+  function openLink(url){
+    const h = hashOf(url);
+    if(!h) return;
+    try{
+      if(sessionStorage.getItem('sb_handled_url') === url && location.hash === h) return;
+      sessionStorage.setItem('sb_handled_url', url);
+    }catch(e){}
+    if(location.hash === h) return;
+    history.replaceState(null, '', h);
+    location.reload();
+  }
+
+  App.addListener('appUrlOpen', function(ev){ openLink(ev && ev.url); });
+
+  App.getLaunchUrl().then(function(r){
+    if(r && r.url) openLink(r.url);
+  }).catch(function(){});
+})();
