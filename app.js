@@ -4319,3 +4319,31 @@ goto = function(screen, opts){
     });
   };
 })();
+
+(function(){
+  const cap = window.Capacitor;
+  if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
+  const App = cap.Plugins.App;
+  const stack = [];
+  let current = null;
+  let internal = false;
+  const origGoto = window.goto;
+  if(typeof origGoto !== 'function') return;
+
+  window.goto = function(page){
+    if(!internal && current && current !== page) stack.push(current);
+    current = page;
+    return origGoto.apply(this, arguments);
+  };
+
+  App.addListener('backButton', function(){
+    if(stack.length){
+      const prev = stack.pop();
+      internal = true;
+      try { origGoto(prev); } finally { internal = false; }
+      current = prev;
+    } else {
+      App.exitApp();
+    }
+  });
+})();
