@@ -4320,30 +4320,30 @@ goto = function(screen, opts){
   };
 })();
 
+
+
 (function(){
   const cap = window.Capacitor;
   if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
   const App = cap.Plugins.App;
-  const stack = [];
-  let current = null;
-  let internal = false;
-  const origGoto = window.goto;
-  if(typeof origGoto !== 'function') return;
+  const ROOT = ['home','login','splash','register','otp','admin'];
+  let depth = 0;
+  const origPush = history.pushState.bind(history);
+  history.pushState = function(){ depth++; return origPush.apply(null, arguments); };
+  window.addEventListener('popstate', function(){ if(depth>0) depth--; });
 
-  window.goto = function(page){
-    if(!internal && current && current !== page) stack.push(current);
-    current = page;
-    return origGoto.apply(this, arguments);
-  };
+  function closeOverlay(){
+    const ov = document.querySelector('#plus-overlay.active');
+    if(ov){ closePlusSheet(); return true; }
+    return false;
+  }
 
   App.addListener('backButton', function(){
-    if(stack.length){
-      const prev = stack.pop();
-      internal = true;
-      try { origGoto(prev); } finally { internal = false; }
-      current = prev;
-    } else {
-      App.exitApp();
-    }
+    if(closeOverlay()) return;
+    const el = document.querySelector('.screen.active');
+    const cur = el ? el.id.replace('screen-','') : 'home';
+    if(ROOT.indexOf(cur) !== -1){ App.exitApp(); return; }
+    if(depth > 0){ history.back(); }
+    else { goto('home'); }
   });
 })();
