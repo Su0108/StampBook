@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.su0108.stampbook",
+    "sha256_cert_fingerprints": ["48:72:3C:2B:F9:82:8D:DA:7C:EB:31:9D:64:4C:B0:CB:7F:F2:EB:AC:AE:76:8D:1E:C3:D8:63:33:26:0D:70:46"]
+  }
+}]
