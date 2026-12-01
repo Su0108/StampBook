@@ -265,10 +265,47 @@
     </div>
 
     <div id="admin-tab-broadcast" style="display:none;">
+      <div class="section-head" style="padding-top:14px;"><h2>App Push Notification</h2></div>
+      <div class="px">
+        <div class="card">
+          <div class="muted" style="font-size:11px;margin-bottom:8px;">Shows up on users' phones as a notification, even when the app is closed. Reaches people who have the Android app installed and are logged in. <span id="admin-push-devices"></span></div>
+          <div class="field" style="margin-bottom:8px;"><input id="admin-push-title" maxlength="100" placeholder="Title (e.g. New feature is live!)"></div>
+          <div class="field" style="margin-bottom:8px;"><textarea id="admin-push-body" rows="3" maxlength="1000" placeholder="Message users will see in the notification"></textarea></div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Send to</label>
+            <select id="admin-push-audience">
+              <option value="all">All Users</option>
+              <option value="active">Active Users Only</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>When tapped, open</label>
+            <select id="admin-push-screen">
+              <option value="notifications">Notifications</option>
+              <option value="home">Home</option>
+              <option value="invoices">Invoices</option>
+              <option value="payments">Payments</option>
+              <option value="clients">Clients</option>
+              <option value="reports">Reports</option>
+              <option value="profile">Profile</option>
+              <option value="help">Help &amp; Support</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label style="display:flex;align-items:center;gap:6px;font-weight:600;"><input type="checkbox" id="admin-push-savein" style="width:auto;" checked>Also show in the app's Notifications list</label>
+          </div>
+          <div class="auth-error" id="admin-push-error"></div>
+          <div id="admin-push-result" class="muted" style="font-size:11.5px;margin-bottom:8px;"></div>
+          <button class="btn" id="admin-push-btn" onclick="doAdminPush()">Send Push Notification</button>
+        </div>
+        <div style="font-size:13px;font-weight:800;margin:16px 0 8px;">Recent Push Notifications</div>
+        <div id="admin-push-history"></div>
+      </div>
+
       <div class="section-head" style="padding-top:14px;"><h2>Broadcast Email</h2></div>
       <div class="px">
         <div class="card">
-          <div class="muted" style="font-size:11px;margin-bottom:8px;">Sent as an email to every matching user's registered address \u2014 not an in-app notification, so it also reaches suspended accounts.</div>
+          <div class="muted" style="font-size:11px;margin-bottom:8px;">Sent as an email to every matching user's registered address — not an in-app notification, so it also reaches suspended accounts.</div>
           <div class="field" style="margin-bottom:8px;"><input id="admin-broadcast-title" placeholder="Subject (e.g. New feature!)"></div>
           <div class="field" style="margin-bottom:4px;">
             <label style="display:flex;align-items:center;gap:6px;font-weight:600;"><input type="checkbox" id="admin-broadcast-ishtml" style="width:auto;" onchange="document.getElementById('admin-broadcast-body').placeholder = this.checked ? 'Paste your branded HTML email here' : 'Email message this audience will receive'">Send as raw HTML (paste a branded template)</label>
@@ -737,11 +774,8 @@
         </div>
 
         <div id="pg-fields-razorpay" style="display:none;">
-          <div class="field"><label>Razorpay Key ID</label><input id="rp-keyid" placeholder="e.g. rzp_test_xxxxxxxxxxxx"></div>
+          <div class="field"><label>Razorpay Key ID</label><input id="rp-keyid" placeholder="e.g. rzp_live_xxxxxxxxxxxx"></div>
           <div class="field"><label>Razorpay Key Secret</label><input id="rp-secret" type="password" placeholder="Key Secret from Razorpay dashboard"></div>
-          <div class="field"><label>Mode</label>
-            <select id="rp-mode"><option value="test">Test</option><option value="live">Live / Production</option></select>
-          </div>
         </div>
 
 
@@ -1219,7 +1253,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="core.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="core.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

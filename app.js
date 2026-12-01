@@ -299,6 +299,7 @@ async function fetchAllData(){
   saveCachedData();
   setupRealtimeSync();
   updateNotifDot();
+  initPush();
 }
 let dataLoading = false;
 function endDataLoad(){
@@ -780,6 +781,7 @@ async function doLogout(){
   if(!confirm('Log out of StampBook?')) return;
   await logLoginEvent('logout');
   if(currentAuth) clearCachedData(currentAuth.id);
+  await unregisterPush();
   await sb.auth.signOut();
   teardownRealtimeSync();
   currentAuth = null;
@@ -826,6 +828,7 @@ function setAdminMainTab(t){
       const sec = $('admin-tab-'+key);
       if(sec) sec.style.display = (key===t) ? '' : 'none';
     });
+  if(t==='broadcast') loadAdminPushPanel();
 }
 async function renderAdmin(){
   const [_chartLib, { data:list }, { data:stats, error:statsErr }, { data:allInvData, error:allInvErr }, { data:gwData, error:gwErr }] = await Promise.all([
@@ -1492,6 +1495,87 @@ async function doAdminBroadcast(){
     setBtnBusy('admin-broadcast-btn', false);
   }
 }
+// ---- App push notifications (admin) ----
+function pushEsc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+async function invokeSendPush(payload){
+  const { data, error } = await sb.functions.invoke('send-push', { body: payload });
+  if(error){
+    let msg = error.message || 'Something went wrong.';
+    try{ const j = await error.context.json(); if(j && j.error) msg = j.error; }catch(e){}
+    return { error: msg };
+  }
+  if(data && data.error && !data.success) return { error: data.error, data };
+  return { data };
+}
+function pushResultText(d){
+  if(!d || !d.devices) return 'No registered devices yet. Users need the latest app version and must be logged in.';
+  let t = `Delivered to ${d.success} of ${d.devices} device(s).`;
+  if(d.failed) t += ` ${d.failed} failed`+(d.removed?` (${d.removed} old device(s) removed)`:'')+'.';
+  return t;
+}
+async function loadAdminPushPanel(){
+  const devEl = $('admin-push-devices');
+  if(devEl){
+    const { count } = await sb.from('push_tokens').select('id', { count:'exact', head:true });
+    devEl.innerHTML = typeof count==='number' ? `<b>${count}</b> device(s) registered right now.` : '';
+  }
+  const el = $('admin-push-history');
+  if(!el) return;
+  const { data, error } = await sb.from('push_broadcasts').select('*').order('created_at', { ascending:false }).limit(10);
+  if(error || !data || !data.length){ el.innerHTML = '<div class="muted" style="font-size:12.5px;">No push notifications sent yet.</div>'; return; }
+  el.innerHTML = data.map(p=>{
+    const who = p.audience==='user' ? 'One user' : (p.audience==='active' ? 'Active users' : 'All users');
+    return `<div class="listitem" style="cursor:default; flex-direction:column; align-items:stretch;">
+<div style="font-size:13px;font-weight:700;">${pushEsc(p.title)}</div>
+<div class="muted" style="font-size:11.5px;margin-top:2px;white-space:pre-wrap;">${pushEsc(p.body)}</div>
+<div class="muted" style="font-size:11px;margin-top:4px;">${fmtDate(p.created_at)} · ${who} · ${p.success_count}/${p.device_count} delivered</div>
+</div>`;
+  }).join('');
+}
+async function doAdminPush(){
+  hideAuthError('admin-push-error');
+  $('admin-push-result').textContent = '';
+  const title = $('admin-push-title').value.trim();
+  const body = $('admin-push-body').value.trim();
+  const audience = $('admin-push-audience').value;
+  const screen = $('admin-push-screen').value;
+  const save_in_app = $('admin-push-savein').checked;
+  if(!title || !body){ showAuthError('admin-push-error', 'Please fill in both title and message.'); return; }
+  if(!confirm('Send this push notification to '+(audience==='active'?'all active users':'all users')+'?')) return;
+  setBtnBusy('admin-push-btn', true, 'Sending…');
+  showSendWait('Sending push notification…', 'Delivering to users’ phones.');
+  try{
+    const { data, error } = await invokeSendPush({ title, body, audience, screen, save_in_app });
+    if(error){ hideSendWait(); showAuthError('admin-push-error', pushEsc(error)); return; }
+    const msg = pushResultText(data);
+    $('admin-push-result').textContent = msg;
+    $('admin-push-title').value = '';
+    $('admin-push-body').value = '';
+    completeSendWait('Push notification sent!', msg);
+    loadAdminPushPanel();
+  } finally {
+    setBtnBusy('admin-push-btn', false);
+  }
+}
+async function doAdminPushUser(userId){
+  hideAuthError('admin-upush-error');
+  const title = $('admin-upush-title').value.trim();
+  const body = $('admin-upush-body').value.trim();
+  if(!title || !body){ showAuthError('admin-upush-error', 'Please fill in both title and message.'); return; }
+  setBtnBusy('admin-upush-btn', true, 'Sending…');
+  try{
+    const { data, error } = await invokeSendPush({ title, body, audience:'user', user_id:userId, screen:'notifications', save_in_app:false });
+    if(error){ showAuthError('admin-upush-error', pushEsc(error)); return; }
+    if(!data || !data.devices){ showAuthError('admin-upush-error', 'This user has no registered device. They need the latest Android app and must be logged in.'); return; }
+    $('admin-upush-title').value = '';
+    $('admin-upush-body').value = '';
+    showToast(data.success ? 'Push notification sent' : 'Could not deliver: '+(data.error||'unknown error'));
+  } finally {
+    setBtnBusy('admin-upush-btn', false);
+  }
+}
 let adminTicketsCache = [];
 let adminTicketFilter = 'open';
 async function loadAdminTickets(){
@@ -1841,6 +1925,14 @@ function renderAdminUserDetail(){
 <div class="field" style="margin-bottom:8px;"><textarea id="admin-email-body" rows="4" placeholder="Message"></textarea></div>
 <div class="auth-error" id="admin-email-error"></div>
 <button class="btn" id="admin-email-btn" onclick="doAdminSendEmail('${u.id}')">Send Email</button>
+</div>
+<div class="section-head" style="padding-top:14px;"><h2>Push Notification to This User</h2></div>
+<div class="card">
+<div class="muted" style="font-size:11px;margin-bottom:8px;">Goes to this user's phone(s) only. Not added to the shared Notifications list.</div>
+<div class="field" style="margin-bottom:8px;"><input id="admin-upush-title" maxlength="100" placeholder="Title"></div>
+<div class="field" style="margin-bottom:8px;"><textarea id="admin-upush-body" rows="3" maxlength="1000" placeholder="Message"></textarea></div>
+<div class="auth-error" id="admin-upush-error"></div>
+<button class="btn" id="admin-upush-btn" onclick="doAdminPushUser('${u.id}')">Send Push Notification</button>
 </div>
 `;
   if(!adminDetailData){
@@ -3698,7 +3790,6 @@ async function renderPaymentGatewaySettings(){
   const pg = pgRows && pgRows[0];
   $('rp-keyid').value = pg?.razorpay_key_id || '';
   $('rp-secret').value = pg?.razorpay_key_secret || '';
-  $('rp-mode').value = pg?.razorpay_is_live ? 'live' : 'test';
   const activeGateway = pg?.active_gateway || '';
   $('pg-gateway').value = activeGateway;
   renderGatewayFields();
@@ -3717,7 +3808,7 @@ async function savePaymentGatewaySettings(){
   const activeGateway = $('pg-gateway').value || null;
   const razorpay_key_id = $('rp-keyid').value.trim();
   const razorpay_key_secret = $('rp-secret').value.trim();
-  const razorpay_is_live = $('rp-mode').value === 'live';
+  const razorpay_is_live = true; // always live
   if(activeGateway === 'razorpay' && (!razorpay_key_id || !razorpay_key_secret)){
     alert('Add your Razorpay Key ID and Key Secret before making it the active gateway.');
     return;
@@ -4505,3 +4596,80 @@ goto = function(screen, opts){
   setInterval(tick, 5000);
   App.addListener('appStateChange', function(s){ if(s && s.isActive) tick(); });
 })();
+
+// ---- App push notifications (device side) ----
+// Registers this phone with Firebase Cloud Messaging after login and saves its
+// token in Supabase (push_tokens), so the admin panel can reach it. Android app only.
+var PUSH_TOKEN_KEY = 'stampbook_push_token';
+var PUSH_CHANNEL_ID = 'stampbook_default';
+var pushListenersReady = false;
+function pushPlugin(){
+  const cap = window.Capacitor;
+  if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return null;
+  return (cap.Plugins && cap.Plugins.PushNotifications) || null;
+}
+function openPushScreen(screen){
+  screen = screen || 'notifications';
+  // Give the app a moment to finish booting when it was opened by the tap.
+  setTimeout(function(){
+    if(!getAuth() || !$('screen-'+screen)) return;
+    goto(screen);
+  }, 400);
+}
+async function initPush(){
+  const PN = pushPlugin();
+  if(!PN || !getAuth()) return;
+  try{
+    if(!pushListenersReady){
+      pushListenersReady = true;
+      await PN.addListener('registration', async function(t){
+        const token = t && t.value;
+        if(!token || !getAuth()) return;
+        try{ localStorage.setItem(PUSH_TOKEN_KEY, token); }catch(e){}
+        try{ await sb.rpc('register_push_token', { p_token: token, p_platform: 'android' }); }catch(e){}
+      });
+      await PN.addListener('registrationError', function(e){ console.warn('Push registration failed', e); });
+      // App is open: Android does not show FCM notifications in the tray then, so show it ourselves.
+      await PN.addListener('pushNotificationReceived', function(n){
+        const data = (n && n.data) || {};
+        const title = (n && n.title) || data.title || 'StampBook';
+        const body = (n && n.body) || data.body || '';
+        const LN = window.Capacitor.Plugins.LocalNotifications;
+        if(LN){
+          LN.schedule({ notifications: [{ id: Date.now() % 2147483647, title: title, body: body, channelId: PUSH_CHANNEL_ID, extra: { screen: data.screen || 'notifications' } }] }).catch(function(){ showToast(title); });
+        } else {
+          showToast(title);
+        }
+        updateNotifDot();
+      });
+      await PN.addListener('pushNotificationActionPerformed', function(a){
+        const data = (a && a.notification && a.notification.data) || {};
+        openPushScreen(data.screen);
+      });
+      const LN = window.Capacitor.Plugins.LocalNotifications;
+      if(LN && LN.addListener){
+        await LN.addListener('localNotificationActionPerformed', function(a){
+          const extra = a && a.notification && a.notification.extra;
+          if(extra && extra.screen) openPushScreen(extra.screen);
+        });
+      }
+    }
+    try{
+      await PN.createChannel({ id: PUSH_CHANNEL_ID, name: 'StampBook', description: 'Announcements and updates', importance: 4, visibility: 1, sound: 'default' });
+    }catch(e){}
+    let perm = await PN.checkPermissions();
+    if(perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') perm = await PN.requestPermissions();
+    if(perm.receive !== 'granted') return;
+    await PN.register();
+  }catch(e){
+    console.warn('Push init failed', e);
+  }
+}
+async function unregisterPush(){
+  if(!pushPlugin()) return;
+  let token = null;
+  try{ token = localStorage.getItem(PUSH_TOKEN_KEY); }catch(e){}
+  if(!token) return;
+  try{ await sb.rpc('unregister_push_token', { p_token: token }); }catch(e){}
+  try{ localStorage.removeItem(PUSH_TOKEN_KEY); }catch(e){}
+}

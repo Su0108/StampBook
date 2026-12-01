@@ -1,5 +1,14 @@
 {
   "appId": "com.su0108.stampbook",
   "appName": "StampBook",
-  "webDir": "www"
+  "webDir": "www",
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
+  }
 }

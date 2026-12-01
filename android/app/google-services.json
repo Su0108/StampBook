@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "941732453227",
+    "project_id": "stampbook-43511",
+    "storage_bucket": "stampbook-43511.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:941732453227:android:396060e81e29851bb14a2e",
+        "android_client_info": {
+          "package_name": "com.su0108.stampbook"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6Srd_IEuuio3kz-d5ESHNqz4umUsGEhw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

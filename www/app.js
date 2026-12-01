@@ -299,6 +299,7 @@ async function fetchAllData(){
   saveCachedData();
   setupRealtimeSync();
   updateNotifDot();
+  initPush();
 }
 let dataLoading = false;
 function endDataLoad(){
@@ -780,6 +781,7 @@ async function doLogout(){
   if(!confirm('Log out of StampBook?')) return;
   await logLoginEvent('logout');
   if(currentAuth) clearCachedData(currentAuth.id);
+  await unregisterPush();
   await sb.auth.signOut();
   teardownRealtimeSync();
   currentAuth = null;
@@ -826,6 +828,7 @@ function setAdminMainTab(t){
       const sec = $('admin-tab-'+key);
       if(sec) sec.style.display = (key===t) ? '' : 'none';
     });
+  if(t==='broadcast') loadAdminPushPanel();
 }
 async function renderAdmin(){
   const [_chartLib, { data:list }, { data:stats, error:statsErr }, { data:allInvData, error:allInvErr }, { data:gwData, error:gwErr }] = await Promise.all([
@@ -1225,7 +1228,7 @@ async function downloadAdsInvoice(){
   if(!lastAdsPurchase) lastAdsPurchase = loadLastAdsPurchase();
   if(!lastAdsPurchase) return;
   const doc = await buildAdsInvoicePDF(lastAdsPurchase);
-  doc.save('StampBook-AdsInvoice-'+lastAdsPurchase.invoiceNo+'.pdf');
+  saveDoc(doc, 'StampBook-AdsInvoice-'+lastAdsPurchase.invoiceNo+'.pdf');
 }
 // Platform-wide "Monthly Revenue" chart — billed totals grouped by invoice
 // month across every user, cancelled invoices excluded. Same grouping and
@@ -1490,6 +1493,87 @@ async function doAdminBroadcast(){
     completeSendWait('Email broadcast sent!', resultMsg);
   } finally {
     setBtnBusy('admin-broadcast-btn', false);
+  }
+}
+// ---- App push notifications (admin) ----
+function pushEsc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+async function invokeSendPush(payload){
+  const { data, error } = await sb.functions.invoke('send-push', { body: payload });
+  if(error){
+    let msg = error.message || 'Something went wrong.';
+    try{ const j = await error.context.json(); if(j && j.error) msg = j.error; }catch(e){}
+    return { error: msg };
+  }
+  if(data && data.error && !data.success) return { error: data.error, data };
+  return { data };
+}
+function pushResultText(d){
+  if(!d || !d.devices) return 'No registered devices yet. Users need the latest app version and must be logged in.';
+  let t = `Delivered to ${d.success} of ${d.devices} device(s).`;
+  if(d.failed) t += ` ${d.failed} failed`+(d.removed?` (${d.removed} old device(s) removed)`:'')+'.';
+  return t;
+}
+async function loadAdminPushPanel(){
+  const devEl = $('admin-push-devices');
+  if(devEl){
+    const { count } = await sb.from('push_tokens').select('id', { count:'exact', head:true });
+    devEl.innerHTML = typeof count==='number' ? `<b>${count}</b> device(s) registered right now.` : '';
+  }
+  const el = $('admin-push-history');
+  if(!el) return;
+  const { data, error } = await sb.from('push_broadcasts').select('*').order('created_at', { ascending:false }).limit(10);
+  if(error || !data || !data.length){ el.innerHTML = '<div class="muted" style="font-size:12.5px;">No push notifications sent yet.</div>'; return; }
+  el.innerHTML = data.map(p=>{
+    const who = p.audience==='user' ? 'One user' : (p.audience==='active' ? 'Active users' : 'All users');
+    return `<div class="listitem" style="cursor:default; flex-direction:column; align-items:stretch;">
+<div style="font-size:13px;font-weight:700;">${pushEsc(p.title)}</div>
+<div class="muted" style="font-size:11.5px;margin-top:2px;white-space:pre-wrap;">${pushEsc(p.body)}</div>
+<div class="muted" style="font-size:11px;margin-top:4px;">${fmtDate(p.created_at)} · ${who} · ${p.success_count}/${p.device_count} delivered</div>
+</div>`;
+  }).join('');
+}
+async function doAdminPush(){
+  hideAuthError('admin-push-error');
+  $('admin-push-result').textContent = '';
+  const title = $('admin-push-title').value.trim();
+  const body = $('admin-push-body').value.trim();
+  const audience = $('admin-push-audience').value;
+  const screen = $('admin-push-screen').value;
+  const save_in_app = $('admin-push-savein').checked;
+  if(!title || !body){ showAuthError('admin-push-error', 'Please fill in both title and message.'); return; }
+  if(!confirm('Send this push notification to '+(audience==='active'?'all active users':'all users')+'?')) return;
+  setBtnBusy('admin-push-btn', true, 'Sending…');
+  showSendWait('Sending push notification…', 'Delivering to users’ phones.');
+  try{
+    const { data, error } = await invokeSendPush({ title, body, audience, screen, save_in_app });
+    if(error){ hideSendWait(); showAuthError('admin-push-error', pushEsc(error)); return; }
+    const msg = pushResultText(data);
+    $('admin-push-result').textContent = msg;
+    $('admin-push-title').value = '';
+    $('admin-push-body').value = '';
+    completeSendWait('Push notification sent!', msg);
+    loadAdminPushPanel();
+  } finally {
+    setBtnBusy('admin-push-btn', false);
+  }
+}
+async function doAdminPushUser(userId){
+  hideAuthError('admin-upush-error');
+  const title = $('admin-upush-title').value.trim();
+  const body = $('admin-upush-body').value.trim();
+  if(!title || !body){ showAuthError('admin-upush-error', 'Please fill in both title and message.'); return; }
+  setBtnBusy('admin-upush-btn', true, 'Sending…');
+  try{
+    const { data, error } = await invokeSendPush({ title, body, audience:'user', user_id:userId, screen:'notifications', save_in_app:false });
+    if(error){ showAuthError('admin-upush-error', pushEsc(error)); return; }
+    if(!data || !data.devices){ showAuthError('admin-upush-error', 'This user has no registered device. They need the latest Android app and must be logged in.'); return; }
+    $('admin-upush-title').value = '';
+    $('admin-upush-body').value = '';
+    showToast(data.success ? 'Push notification sent' : 'Could not deliver: '+(data.error||'unknown error'));
+  } finally {
+    setBtnBusy('admin-upush-btn', false);
   }
 }
 let adminTicketsCache = [];
@@ -1841,6 +1925,14 @@ function renderAdminUserDetail(){
 <div class="field" style="margin-bottom:8px;"><textarea id="admin-email-body" rows="4" placeholder="Message"></textarea></div>
 <div class="auth-error" id="admin-email-error"></div>
 <button class="btn" id="admin-email-btn" onclick="doAdminSendEmail('${u.id}')">Send Email</button>
+</div>
+<div class="section-head" style="padding-top:14px;"><h2>Push Notification to This User</h2></div>
+<div class="card">
+<div class="muted" style="font-size:11px;margin-bottom:8px;">Goes to this user's phone(s) only. Not added to the shared Notifications list.</div>
+<div class="field" style="margin-bottom:8px;"><input id="admin-upush-title" maxlength="100" placeholder="Title"></div>
+<div class="field" style="margin-bottom:8px;"><textarea id="admin-upush-body" rows="3" maxlength="1000" placeholder="Message"></textarea></div>
+<div class="auth-error" id="admin-upush-error"></div>
+<button class="btn" id="admin-upush-btn" onclick="doAdminPushUser('${u.id}')">Send Push Notification</button>
 </div>
 `;
   if(!adminDetailData){
@@ -2628,7 +2720,7 @@ function downloadInvoicePDF(invId, btn){
   setTimeout(async ()=>{
       try{
         const doc = await buildInvoicePDF(invId);
-        doc.save(invId + '.pdf');
+        saveDoc(doc, invId + '.pdf');
         showToast('PDF downloaded');
       }catch(e){
         console.error(e);
@@ -3698,7 +3790,6 @@ async function renderPaymentGatewaySettings(){
   const pg = pgRows && pgRows[0];
   $('rp-keyid').value = pg?.razorpay_key_id || '';
   $('rp-secret').value = pg?.razorpay_key_secret || '';
-  $('rp-mode').value = pg?.razorpay_is_live ? 'live' : 'test';
   const activeGateway = pg?.active_gateway || '';
   $('pg-gateway').value = activeGateway;
   renderGatewayFields();
@@ -3717,7 +3808,7 @@ async function savePaymentGatewaySettings(){
   const activeGateway = $('pg-gateway').value || null;
   const razorpay_key_id = $('rp-keyid').value.trim();
   const razorpay_key_secret = $('rp-secret').value.trim();
-  const razorpay_is_live = $('rp-mode').value === 'live';
+  const razorpay_is_live = true; // always live
   if(activeGateway === 'razorpay' && (!razorpay_key_id || !razorpay_key_secret)){
     alert('Add your Razorpay Key ID and Key Secret before making it the active gateway.');
     return;
@@ -4289,3 +4380,296 @@ goto = function(screen, opts){
   }
   return _originalGoto(screen, opts);
 };
+(function(){
+  const cap = window.Capacitor;
+  const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  function toBase64(blob){
+    return new Promise(function(r){
+      const f = new FileReader();
+      f.onloadend = function(){ r(String(f.result).split(',')[1]); };
+      f.readAsDataURL(blob);
+    });
+  }
+  async function saveNative(blob, name){
+    const FS = cap.Plugins.Filesystem;
+    try { await FS.requestPermissions(); } catch(e){}
+    const data = await toBase64(blob);
+    await FS.writeFile({ path: 'StampBook/' + name, data: data, directory: 'DOCUMENTS', recursive: true });
+    try {
+      await cap.Plugins.LocalNotifications.schedule({ notifications: [{
+        id: Date.now() % 2147483647,
+        title: 'PDF saved',
+        body: name + ' saved in Documents/StampBook'
+      }]});
+    } catch(e){}
+  }
+  window.saveDoc = function(doc, name){
+    if(!native){ doc.save(name); return; }
+    saveNative(doc.output('blob'), name).catch(function(e){
+      alert('PDF save failed: ' + (e && e.message ? e.message : e));
+    });
+  };
+})();
+
+
+
+(function(){
+  const cap = window.Capacitor;
+  if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
+  const App = cap.Plugins.App;
+  const ROOT = ['home','login','splash','register','otp','admin'];
+  let depth = 0;
+  const origPush = history.pushState.bind(history);
+  history.pushState = function(){ depth++; return origPush.apply(null, arguments); };
+  window.addEventListener('popstate', function(){ if(depth>0) depth--; });
+
+  function closeOverlay(){
+    const list = document.querySelectorAll('[id$="-overlay"].active');
+    if(!list.length) return false;
+    const ov = list[list.length-1];
+    if(/wait/.test(ov.id)) return true;
+    if(ov.id === 'plus-overlay'){ closePlusSheet(); return true; }
+    ov.classList.remove('active');
+    return true;
+  }
+
+  App.addListener('backButton', function(){
+    if(closeOverlay()) return;
+    const el = document.querySelector('.screen.active');
+    const cur = el ? el.id.replace('screen-','') : 'home';
+    if(ROOT.indexOf(cur) !== -1){ App.exitApp(); return; }
+    if(depth > 0){ history.back(); }
+    else { goto('home'); }
+  });
+})();
+
+(function(){
+  const cap = window.Capacitor;
+  if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
+  const App = cap.Plugins.App;
+
+  function hashOf(url){
+    try{
+      const i = String(url).indexOf('#/');
+      return i >= 0 ? String(url).slice(i) : null;
+    }catch(e){ return null; }
+  }
+
+  function openLink(url){
+    const h = hashOf(url);
+    if(!h) return;
+    try{
+      if(sessionStorage.getItem('sb_handled_url') === url && location.hash === h) return;
+      sessionStorage.setItem('sb_handled_url', url);
+    }catch(e){}
+    if(location.hash === h) return;
+    history.replaceState(null, '', h);
+    location.reload();
+  }
+
+  App.addListener('appUrlOpen', function(ev){ openLink(ev && ev.url); });
+
+  App.getLaunchUrl().then(function(r){
+    if(r && r.url) openLink(r.url);
+  }).catch(function(){});
+})();
+
+(function(){
+  const cap = window.Capacitor;
+  if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
+  window.print = async function(){
+    try{
+      const r = await buildInvoicePDF(currentInvoiceId);
+      const doc = (r && typeof r.output === 'function') ? r : (r && r.doc);
+      const blob = doc.output('blob');
+      const data = await new Promise(function(res){
+        const f = new FileReader();
+        f.onloadend = function(){ res(String(f.result).split(',')[1]); };
+        f.readAsDataURL(blob);
+      });
+      const name = 'StampBook-Invoice-' + Date.now() + '.pdf';
+      const w = await cap.Plugins.Filesystem.writeFile({ path: name, data: data, directory: 'CACHE' });
+      await cap.Plugins.Share.share({ title: 'Invoice', url: w.uri, dialogTitle: 'Print or share invoice' });
+    }catch(e){
+      if(!/cancel/i.test(String(e && e.message))) alert('Print failed: ' + (e && e.message ? e.message : e));
+    }
+  };
+})();
+
+(function(){
+  const cap = window.Capacitor;
+  if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
+  const LN = cap.Plugins.LocalNotifications;
+  const App = cap.Plugins.App;
+  let busy = false, lastSig = '';
+
+  function nid(s, k){
+    let h = 7;
+    String(s).split('').forEach(function(c){ h = (h*31 + c.charCodeAt(0)) | 0; });
+    return (Math.abs(h) % 1000000) * 10 + k + 10;
+  }
+  function at9(dateStr, offset){
+    const d = new Date(String(dateStr).slice(0,10) + 'T09:00:00');
+    d.setDate(d.getDate() + offset);
+    return d;
+  }
+  async function ensurePerm(){
+    try{
+      let p = await LN.checkPermissions();
+      if(p.display !== 'granted') p = await LN.requestPermissions();
+      return p.display === 'granted';
+    }catch(e){ return false; }
+  }
+  async function clearPending(){
+    try{
+      const p = await LN.getPending();
+      if(p.notifications && p.notifications.length){
+        await LN.cancel({ notifications: p.notifications.map(function(n){ return { id:n.id }; }) });
+      }
+    }catch(e){}
+  }
+
+  async function syncSchedule(){
+    if(busy) return;
+    busy = true;
+    try{
+      await clearPending();
+      if(!getAuth()) return;
+      if(!(await ensurePerm())) return;
+      const now = new Date();
+      const list = [];
+      const invs = allInvoicesComputed();
+      invs.forEach(function(i){
+        if(!i.dueDate) return;
+        if(i.status !== 'Sent' && i.status !== 'Partial') return;
+        if(notifPrefs.paymentReminders){
+          const t = at9(i.dueDate, -1);
+          if(t > now) list.push({ id:nid(i.id,1), title:'Invoice Due', body:'Invoice #'+i.id+' is due tomorrow.', schedule:{ at:t, allowWhileIdle:true } });
+        }
+        if(notifPrefs.paymentOverdue){
+          const t = at9(i.dueDate, 1);
+          if(t > now) list.push({ id:nid(i.id,2), title:'Invoice Overdue', body:'Invoice #'+i.id+' is overdue.', schedule:{ at:t, allowWhileIdle:true } });
+        }
+      });
+      const n = invs.filter(function(i){ return i.status === 'Overdue'; }).length;
+      if(notifPrefs.paymentOverdue && n > 0){
+        list.push({ id:1, title:'Invoices Overdue', body: n + (n>1 ? ' invoices are' : ' invoice is') + ' overdue. Tap to review.', schedule:{ on:{ hour:9, minute:0 }, allowWhileIdle:true } });
+      }
+      if(list.length) await LN.schedule({ notifications: list });
+    }catch(e){} finally{ busy = false; }
+  }
+
+  function checkPayments(){
+    try{
+      const a = getAuth();
+      if(!a || !Array.isArray(payments)) return;
+      const key = 'sb_seen_payments_' + a.id;
+      const ids = payments.map(function(p){ return String(p.id); });
+      let seen = null;
+      try{ seen = JSON.parse(localStorage.getItem(key)); }catch(e){}
+      if(!Array.isArray(seen)){ localStorage.setItem(key, JSON.stringify(ids)); return; }
+      const fresh = payments.filter(function(p){ return seen.indexOf(String(p.id)) < 0; });
+      if(!fresh.length) return;
+      localStorage.setItem(key, JSON.stringify(ids));
+      if(!notifPrefs.paymentReceived) return;
+      ensurePerm().then(function(ok){
+        if(!ok) return;
+        LN.schedule({ notifications: fresh.slice(0,3).map(function(p, idx){
+          const c = clientById(p.clientId) || {};
+          return { id: (Date.now() % 2147480000) + idx, title:'Payment Received', body: rupee(p.amount) + ' payment received' + (c.name ? ' from ' + c.name : '') };
+        })});
+      });
+    }catch(e){}
+  }
+
+  function tick(){
+    try{
+      if(typeof dataLoading !== 'undefined' && dataLoading) return;
+      checkPayments();
+      const a = getAuth();
+      const sig = (a ? a.id : '') + JSON.stringify(notifPrefs) +
+        (a ? allInvoicesComputed().map(function(i){ return i.id+'|'+i.dueDate+'|'+i.status; }).join(',') : '');
+      if(sig !== lastSig){ lastSig = sig; syncSchedule(); }
+    }catch(e){}
+  }
+
+  setInterval(tick, 5000);
+  App.addListener('appStateChange', function(s){ if(s && s.isActive) tick(); });
+})();
+
+// ---- App push notifications (device side) ----
+// Registers this phone with Firebase Cloud Messaging after login and saves its
+// token in Supabase (push_tokens), so the admin panel can reach it. Android app only.
+var PUSH_TOKEN_KEY = 'stampbook_push_token';
+var PUSH_CHANNEL_ID = 'stampbook_default';
+var pushListenersReady = false;
+function pushPlugin(){
+  const cap = window.Capacitor;
+  if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return null;
+  return (cap.Plugins && cap.Plugins.PushNotifications) || null;
+}
+function openPushScreen(screen){
+  screen = screen || 'notifications';
+  // Give the app a moment to finish booting when it was opened by the tap.
+  setTimeout(function(){
+    if(!getAuth() || !$('screen-'+screen)) return;
+    goto(screen);
+  }, 400);
+}
+async function initPush(){
+  const PN = pushPlugin();
+  if(!PN || !getAuth()) return;
+  try{
+    if(!pushListenersReady){
+      pushListenersReady = true;
+      await PN.addListener('registration', async function(t){
+        const token = t && t.value;
+        if(!token || !getAuth()) return;
+        try{ localStorage.setItem(PUSH_TOKEN_KEY, token); }catch(e){}
+        try{ await sb.rpc('register_push_token', { p_token: token, p_platform: 'android' }); }catch(e){}
+      });
+      await PN.addListener('registrationError', function(e){ console.warn('Push registration failed', e); });
+      // App is open: Android does not show FCM notifications in the tray then, so show it ourselves.
+      await PN.addListener('pushNotificationReceived', function(n){
+        const data = (n && n.data) || {};
+        const title = (n && n.title) || data.title || 'StampBook';
+        const body = (n && n.body) || data.body || '';
+        const LN = window.Capacitor.Plugins.LocalNotifications;
+        if(LN){
+          LN.schedule({ notifications: [{ id: Date.now() % 2147483647, title: title, body: body, channelId: PUSH_CHANNEL_ID, extra: { screen: data.screen || 'notifications' } }] }).catch(function(){ showToast(title); });
+        } else {
+          showToast(title);
+        }
+        updateNotifDot();
+      });
+      await PN.addListener('pushNotificationActionPerformed', function(a){
+        const data = (a && a.notification && a.notification.data) || {};
+        openPushScreen(data.screen);
+      });
+      const LN = window.Capacitor.Plugins.LocalNotifications;
+      if(LN && LN.addListener){
+        await LN.addListener('localNotificationActionPerformed', function(a){
+          const extra = a && a.notification && a.notification.extra;
+          if(extra && extra.screen) openPushScreen(extra.screen);
+        });
+      }
+    }
+    try{
+      await PN.createChannel({ id: PUSH_CHANNEL_ID, name: 'StampBook', description: 'Announcements and updates', importance: 4, visibility: 1, sound: 'default' });
+    }catch(e){}
+    let perm = await PN.checkPermissions();
+    if(perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') perm = await PN.requestPermissions();
+    if(perm.receive !== 'granted') return;
+    await PN.register();
+  }catch(e){
+    console.warn('Push init failed', e);
+  }
+}
+async function unregisterPush(){
+  if(!pushPlugin()) return;
+  let token = null;
+  try{ token = localStorage.getItem(PUSH_TOKEN_KEY); }catch(e){}
+  if(!token) return;
+  try{ await sb.rpc('unregister_push_token', { p_token: token }); }catch(e){}
+  try{ localStorage.removeItem(PUSH_TOKEN_KEY); }catch(e){}
+}
