@@ -4655,7 +4655,7 @@ async function initPush(){
       }
     }
     try{
-      await PN.createChannel({ id: PUSH_CHANNEL_ID, name: 'StampBook', description: 'Announcements and updates', importance: 4, visibility: 1, sound: 'default' });
+      await PN.createChannel({ id: PUSH_CHANNEL_ID, name: 'StampBook', description: 'Announcements and updates', importance: 4, visibility: 1 });
     }catch(e){}
     let perm = await PN.checkPermissions();
     if(perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') perm = await PN.requestPermissions();
