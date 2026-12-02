@@ -32,13 +32,21 @@
       var n = btn('Later', 'transparent', '#666');
       y.onclick = function(){
         try{ localStorage.setItem(STARTED, String(Date.now())); }catch(e){}
-        // The Browser plugin is not installed in this app, so fall back to a normal
-        // navigation: Capacitor hands external URLs to the phone's browser, which
-        // downloads the APK and shows the usual download notification with progress.
+        // Native downloader: shows a normal download notification with progress, then opens the installer.
+        var started = false;
         try{
-          if(cap.Plugins && cap.Plugins.Browser){ cap.Plugins.Browser.open({ url: url }); }
-          else { window.location.href = url; }
-        }catch(e){ window.location.href = url; }
+          if(cap.Plugins && cap.Plugins.AppUpdater){
+            cap.Plugins.AppUpdater.download({ url: url, name: 'StampBook-v' + ver + '.apk' })
+              .catch(function(){ window.location.href = url; });
+            started = true;
+          }
+        }catch(e){}
+        if(!started){
+          try{
+            if(cap.Plugins && cap.Plugins.Browser){ cap.Plugins.Browser.open({ url: url }); }
+            else { window.location.href = url; }
+          }catch(e){ window.location.href = url; }
+        }
         render(ver, url, 'steps');
       };
       n.onclick = function(){
@@ -48,7 +56,7 @@
       b.append(y, n);
     } else {
       h.textContent = 'Downloading update';
-      p.textContent = '1. Wait for the download to finish.\n2. Open the notification bar and tap the downloaded StampBook.apk.\n3. Tap Install (allow "Install unknown apps" if asked).';
+      p.textContent = 'Download started. Pull down the notification bar to see the progress.\n\nWhen it finishes, the install screen opens by itself. If Android asks, allow "Install unknown apps" for StampBook, then tap Install.';
       var ok = btn('OK', '#d90000', '#fff');
       ok.onclick = function(){ o.remove(); };
       b.append(ok);

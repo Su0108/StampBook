@@ -1,5 +1,13 @@
 package com.su0108.stampbook;
 
+import android.os.Bundle;
+
 import com.getcapacitor.BridgeActivity;
 
-public class MainActivity extends BridgeActivity {}
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(AppUpdater.class);
+        super.onCreate(savedInstanceState);
+    }
+}
