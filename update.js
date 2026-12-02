@@ -32,7 +32,13 @@
       var n = btn('Later', 'transparent', '#666');
       y.onclick = function(){
         try{ localStorage.setItem(STARTED, String(Date.now())); }catch(e){}
-        try{ cap.Plugins.Browser.open({ url: url }); }catch(e){}
+        // The Browser plugin is not installed in this app, so fall back to a normal
+        // navigation: Capacitor hands external URLs to the phone's browser, which
+        // downloads the APK and shows the usual download notification with progress.
+        try{
+          if(cap.Plugins && cap.Plugins.Browser){ cap.Plugins.Browser.open({ url: url }); }
+          else { window.location.href = url; }
+        }catch(e){ window.location.href = url; }
         render(ver, url, 'steps');
       };
       n.onclick = function(){
