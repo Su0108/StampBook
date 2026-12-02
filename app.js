@@ -4513,6 +4513,7 @@ goto = function(screen, opts){
   const LN = cap.Plugins.LocalNotifications;
   const App = cap.Plugins.App;
   let busy = false, lastSig = '';
+  try{ LN.createChannel({ id:'stampbook_sound', name:'StampBook', description:'StampBook alerts', importance:4, visibility:1, sound:'stampbook_notify.mp3' }).catch(function(){}); }catch(e){}
 
   function nid(s, k){
     let h = 7;
@@ -4555,41 +4556,43 @@ goto = function(screen, opts){
         if(i.status !== 'Sent' && i.status !== 'Partial') return;
         if(notifPrefs.paymentReminders){
           const t = at9(i.dueDate, -1);
-          if(t > now) list.push({ id:nid(i.id,1), title:'Invoice Due', body:'Invoice #'+i.id+' is due tomorrow.', schedule:{ at:t, allowWhileIdle:true } });
+          if(t > now) list.push({ id:nid(i.id,1), channelId:'stampbook_sound', title:'Invoice Due', body:'Invoice #'+i.id+' is due tomorrow.', schedule:{ at:t, allowWhileIdle:true } });
         }
         if(notifPrefs.paymentOverdue){
           const t = at9(i.dueDate, 1);
-          if(t > now) list.push({ id:nid(i.id,2), title:'Invoice Overdue', body:'Invoice #'+i.id+' is overdue.', schedule:{ at:t, allowWhileIdle:true } });
+          if(t > now) list.push({ id:nid(i.id,2), channelId:'stampbook_sound', title:'Invoice Overdue', body:'Invoice #'+i.id+' is overdue.', schedule:{ at:t, allowWhileIdle:true } });
         }
       });
-      const n = invs.filter(function(i){ return i.status === 'Overdue'; }).length;
-      if(notifPrefs.paymentOverdue && n > 0){
-        list.push({ id:1, title:'Invoices Overdue', body: n + (n>1 ? ' invoices are' : ' invoice is') + ' overdue. Tap to review.', schedule:{ on:{ hour:9, minute:0 }, allowWhileIdle:true } });
-      }
       if(list.length) await LN.schedule({ notifications: list });
     }catch(e){} finally{ busy = false; }
   }
 
-  function checkPayments(){
+  var lastPayCheck = 0;
+  async function checkPayments(){
     try{
+      if(Date.now() - lastPayCheck < 30000) return;
+      lastPayCheck = Date.now();
       const a = getAuth();
-      if(!a || !Array.isArray(payments)) return;
-      const key = 'sb_seen_payments_' + a.id;
-      const ids = payments.map(function(p){ return String(p.id); });
-      let seen = null;
-      try{ seen = JSON.parse(localStorage.getItem(key)); }catch(e){}
-      if(!Array.isArray(seen)){ localStorage.setItem(key, JSON.stringify(ids)); return; }
-      const fresh = payments.filter(function(p){ return seen.indexOf(String(p.id)) < 0; });
+      if(!a) return;
+      const key = 'sb_pay_seen_' + a.id;
+      let last = null;
+      try{ last = localStorage.getItem(key); }catch(e){}
+      const q = await sb.from('payments').select('id,amount,client_id,created_at').order('created_at', { ascending:false }).limit(10);
+      if(q.error || !q.data) return;
+      const rows = q.data;
+      if(!last){
+        try{ localStorage.setItem(key, rows.length ? rows[0].created_at : new Date().toISOString()); }catch(e){}
+        return;
+      }
+      const fresh = rows.filter(function(p){ return new Date(p.created_at) > new Date(last); });
       if(!fresh.length) return;
-      localStorage.setItem(key, JSON.stringify(ids));
+      try{ localStorage.setItem(key, fresh[0].created_at); }catch(e){}
       if(!notifPrefs.paymentReceived) return;
-      ensurePerm().then(function(ok){
-        if(!ok) return;
-        LN.schedule({ notifications: fresh.slice(0,3).map(function(p, idx){
-          const c = clientById(p.clientId) || {};
-          return { id: (Date.now() % 2147480000) + idx, title:'Payment Received', body: rupee(p.amount) + ' payment received' + (c.name ? ' from ' + c.name : '') };
-        })});
-      });
+      if(!(await ensurePerm())) return;
+      await LN.schedule({ notifications: fresh.slice(0,3).map(function(p, idx){
+        const c = clientById(p.client_id) || {};
+        return { id: (Date.now() % 2147480000) + idx, channelId:'stampbook_sound', title:'Payment Received', body: rupee(p.amount) + ' payment received' + (c.name ? ' from ' + c.name : '') };
+      })});
     }catch(e){}
   }
 
@@ -4612,7 +4615,7 @@ goto = function(screen, opts){
 // Registers this phone with Firebase Cloud Messaging after login and saves its
 // token in Supabase (push_tokens), so the admin panel can reach it. Android app only.
 var PUSH_TOKEN_KEY = 'stampbook_push_token';
-var PUSH_CHANNEL_ID = 'stampbook_default';
+var PUSH_CHANNEL_ID = 'stampbook_sound';
 var pushListenersReady = false;
 function pushPlugin(){
   const cap = window.Capacitor;
@@ -4666,7 +4669,8 @@ async function initPush(){
       }
     }
     try{
-      await PN.createChannel({ id: PUSH_CHANNEL_ID, name: 'StampBook', description: 'Announcements and updates', importance: 4, visibility: 1 });
+      try{ await PN.deleteChannel({ id: 'stampbook_default' }); }catch(e){}
+    await PN.createChannel({ id: PUSH_CHANNEL_ID, name: 'StampBook', description: 'Announcements and updates', importance: 4, visibility: 1, sound: 'stampbook_notify.mp3' });
     }catch(e){}
     let perm = await PN.checkPermissions();
     if(perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') perm = await PN.requestPermissions();
