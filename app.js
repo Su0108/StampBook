@@ -4397,7 +4397,7 @@ goto = function(screen, opts){
       try { await FS.requestPermissions(); } catch(e){}
       await FS.writeFile({ path: 'StampBook/' + name, data: data, directory: 'DOCUMENTS', recursive: true });
       try {
-        await cap.Plugins.LocalNotifications.schedule({ notifications: [{
+        await cap.Plugins.LocalNotifications.schedule({ notifications: [{ channelId: 'stampbook_sound',
           id: Date.now() % 2147483647,
           title: 'PDF saved',
           body: name + ' saved in Documents/StampBook'
