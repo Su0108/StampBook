@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -18,6 +20,8 @@ jobs:
           java-version: 21
       - run: npm ci
       - run: npm run build
+      - name: Stamp web build number
+        run: echo '{"build":${{ github.run_number }}}' > www/version.json
       - run: npx cap sync android
       - name: Prepare release keystore
         env:
@@ -37,6 +41,22 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: cd android && chmod +x gradlew && ./gradlew assembleRelease
       - run: cp android/app/build/outputs/apk/release/app-release.apk StampBook.apk
+      - name: Package web bundle and work out minimum APK build
+        id: ota
+        run: |
+          (cd android/app/src/main/assets/public && zip -qr "$GITHUB_WORKSPACE/www.zip" .)
+          N=${{ github.run_number }}
+          MIN=$N
+          curl -s https://api.github.com/repos/${{ github.repository }}/releases/latest > prev.json || true
+          PREV_TAG=$(jq -r '.tag_name // empty' prev.json 2>/dev/null || true)
+          PREV_MIN=$(jq -r '.body // empty' prev.json 2>/dev/null | grep -o 'minApk=[0-9]*' | head -1 | cut -d= -f2 || true)
+          if [ -n "$PREV_TAG" ] && [ -n "$PREV_MIN" ] && git rev-parse -q --verify "refs/tags/$PREV_TAG" >/dev/null; then
+            if git diff --quiet "$PREV_TAG" HEAD -- android package.json package-lock.json capacitor.config.json; then
+              MIN=$PREV_MIN
+            fi
+          fi
+          echo "min=$MIN" >> "$GITHUB_OUTPUT"
+          echo "minApk=$MIN"
       - uses: actions/upload-artifact@v4
         with:
           name: StampBook-apk
@@ -46,4 +66,9 @@ jobs:
         with:
           tag_name: v${{ github.run_number }}
           name: StampBook v${{ github.run_number }}
-          files: StampBook.apk
+          body: |
+            Web bundle build ${{ github.run_number }}
+            minApk=${{ steps.ota.outputs.min }}
+          files: |
+            StampBook.apk
+            www.zip
