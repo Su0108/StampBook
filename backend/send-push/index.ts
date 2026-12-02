@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
               data: { screen, title, body },
               android: {
                 priority: "HIGH",
-                notification: { channel_id: "stampbook_default", sound: "default" },
+                notification: { channel_id: "stampbook_sound", sound: "stampbook_notify" },
               },
             },
           }),
