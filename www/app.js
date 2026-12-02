@@ -4392,16 +4392,27 @@ goto = function(screen, opts){
   }
   async function saveNative(blob, name){
     const FS = cap.Plugins.Filesystem;
-    try { await FS.requestPermissions(); } catch(e){}
     const data = await toBase64(blob);
-    await FS.writeFile({ path: 'StampBook/' + name, data: data, directory: 'DOCUMENTS', recursive: true });
     try {
-      await cap.Plugins.LocalNotifications.schedule({ notifications: [{
-        id: Date.now() % 2147483647,
-        title: 'PDF saved',
-        body: name + ' saved in Documents/StampBook'
-      }]});
-    } catch(e){}
+      try { await FS.requestPermissions(); } catch(e){}
+      await FS.writeFile({ path: 'StampBook/' + name, data: data, directory: 'DOCUMENTS', recursive: true });
+      try {
+        await cap.Plugins.LocalNotifications.schedule({ notifications: [{
+          id: Date.now() % 2147483647,
+          title: 'PDF saved',
+          body: name + ' saved in Documents/StampBook'
+        }]});
+      } catch(e){}
+    } catch(err) {
+      // Android 10+ scoped storage can refuse writes to public Documents (EACCES).
+      // Fallback: write to app cache and open the share sheet so the user can save it.
+      const w = await FS.writeFile({ path: name, data: data, directory: 'CACHE' });
+      try {
+        await cap.Plugins.Share.share({ title: name, url: w.uri, dialogTitle: 'Save or share PDF' });
+      } catch(e){
+        if(!/cancel/i.test(String(e && e.message))) throw e;
+      }
+    }
   }
   window.saveDoc = function(doc, name){
     if(!native){ doc.save(name); return; }
@@ -4655,7 +4666,7 @@ async function initPush(){
       }
     }
     try{
-      await PN.createChannel({ id: PUSH_CHANNEL_ID, name: 'StampBook', description: 'Announcements and updates', importance: 4, visibility: 1, sound: 'default' });
+      await PN.createChannel({ id: PUSH_CHANNEL_ID, name: 'StampBook', description: 'Announcements and updates', importance: 4, visibility: 1 });
     }catch(e){}
     let perm = await PN.checkPermissions();
     if(perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') perm = await PN.requestPermissions();
