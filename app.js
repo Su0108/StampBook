@@ -3304,7 +3304,7 @@ function renderPayments(){
 }
 function renderAddPaymentScreen(){
   const sel = $('ap-client');
-  sel.innerHTML = clients.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  sel.innerHTML = clients.map(c=>`<option value="${c.id}">${c.name}${c.phone ? ' - ' + c.phone : ''}</option>`).join('');
   $('ap-date').value = todayISO();
   $('ap-amount').value = '';
   $('ap-txn').value = '';
