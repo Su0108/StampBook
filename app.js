@@ -733,12 +733,19 @@ let otpResendRemaining = 0;
 function clearOtpInputs(){
   document.querySelectorAll('.otp-box').forEach(b=>{ b.value=''; });
 }
+// Registration only: as soon as all 6 digits are in, verify and create the account.
+function autoVerifyRegisterOtp(){
+  if(!otpContext || otpContext.purpose!=='register-email' || otpVerifying) return;
+  const boxes = Array.from(document.querySelectorAll('.otp-box'));
+  if(boxes.length===6 && boxes.every(b=>b.value.length===1)) doVerifyOtp();
+}
 function setupOtpInputBehavior(){
   const boxes = Array.from(document.querySelectorAll('.otp-box'));
   boxes.forEach((box, i)=>{
       box.oninput = ()=>{
         box.value = box.value.replace(/[^0-9]/g,'').slice(0,1);
         if(box.value && boxes[i+1]) boxes[i+1].focus();
+        autoVerifyRegisterOtp();
       };
       box.onkeydown = (e)=>{
         if(e.key==='Backspace' && !box.value && boxes[i-1]){ boxes[i-1].focus(); }
@@ -750,6 +757,7 @@ function setupOtpInputBehavior(){
         digits.forEach((d,j)=>{ if(boxes[j]) boxes[j].value = d; });
         const next = boxes[digits.length] || boxes[boxes.length-1];
         if(next) next.focus();
+        autoVerifyRegisterOtp();
       };
     });
 }
@@ -4146,33 +4154,37 @@ async function startRegisterEmailVerification(){
     syncRegisterEmailUI();
   }
 }
-async function completeRegistration(){
-  hideAuthError('reg-error');
+async function completeRegistration(errId, btnId){
+  // Called from the Create Account button (no args) and automatically after a correct
+  // registration OTP (errors then show on the OTP screen).
+  if(typeof errId!=='string') errId='reg-error';
+  if(typeof btnId!=='string') btnId='register-btn';
+  hideAuthError(errId);
   const name = $('reg-name').value.trim();
   const designation = $('reg-designation').value.trim();
   const phone = $('reg-phone').value.trim();
   const email = $('reg-email').value.trim().toLowerCase();
   if(!name || !designation || !email){
-    showAuthError('reg-error','Please fill in your name, designation and email.');
+    showAuthError(errId,'Please fill in your name, designation and email.');
     return;
   }
   if(phone && !PHONE_RE.test(phone)){
-    showAuthError('reg-error','Please enter a valid 10-digit phone number, or leave it empty.');
+    showAuthError(errId,'Please enter a valid 10-digit phone number, or leave it empty.');
     return;
   }
   if(!EMAIL_RE.test(email)){
-    showAuthError('reg-error','Please enter a valid email address.');
+    showAuthError(errId,'Please enter a valid email address.');
     return;
   }
   if(!registerEmailVerified || registerEmailVerifiedFor !== email){
-    showAuthError('reg-error','Please verify your email address first.');
+    showAuthError(errId,'Please verify your email address first.');
     return;
   }
-  setBtnBusy('register-btn',true,'Creating…');
+  setBtnBusy(btnId,true,'Creating…');
   try{
     const session = (await sb.auth.getSession()).data.session;
     if(!session){
-      showAuthError('reg-error','Your verification session expired. Please verify the email again.');
+      showAuthError(errId,'Your verification session expired. Please verify the email again.');
       registerEmailVerified=false;
       registerEmailVerifiedFor='';
       syncRegisterEmailUI();
@@ -4188,12 +4200,12 @@ async function completeRegistration(){
         email_verified:true
       },{onConflict:'id'});
     if(upsertError){
-      showAuthError('reg-error', upsertError.message || 'Could not save your profile. Please try again.');
+      showAuthError(errId, upsertError.message || 'Could not save your profile. Please try again.');
       return;
     }
     await refreshAuthFromSession();
     if(!currentAuth){
-      showAuthError('reg-error','Account created, but the profile could not be loaded. Please log in again.');
+      showAuthError(errId,'Account created, but the profile could not be loaded. Please log in again.');
       return;
     }
     await fetchAllData();
@@ -4205,9 +4217,9 @@ async function completeRegistration(){
     history.replaceState({screen:currentAuth.role==='admin'?'admin':'home'},'', '#/'+(currentAuth.role==='admin'?'admin':'home'));
     goto(currentAuth.role==='admin'?'admin':'home',{fromPopstate:true});
   }catch(e){
-    showAuthError('reg-error',e.message||'Could not create your account. Please try again.');
+    showAuthError(errId,e.message||'Could not create your account. Please try again.');
   }finally{
-    setBtnBusy('register-btn',false);
+    setBtnBusy(btnId,false);
   }
 }
 function renderOtpScreen(){
@@ -4255,36 +4267,42 @@ async function doResendOtp(){
   if(boxes[0]) boxes[0].focus();
   showToast('OTP resent to your email');
 }
+let otpVerifying = false;
 async function doVerifyOtp(){
-  if(!otpContext) return;
+  if(!otpContext || otpVerifying) return;
   hideAuthError('otp-error');
   const code=Array.from(document.querySelectorAll('.otp-box')).map(b=>b.value).join('');
-  if(code.length!==6){
+  const isRegisterFlow = otpContext.purpose==='register-email';
+  const alreadyVerified = isRegisterFlow && registerEmailVerified && registerEmailVerifiedFor===otpContext.email;
+  if(!alreadyVerified && code.length!==6){
     showAuthError('otp-error','Please enter the full 6-digit code.');
     return;
   }
+  otpVerifying = true;
   setBtnBusy('otp-verify-btn',true,'Verifying…');
   try{
-    const {error}=await sb.auth.verifyOtp({email:otpContext.email, token:code, type:'email'});
-    if(error){
-      showAuthError('otp-error',/expired/i.test(error.message||'')
-        ? 'This OTP has expired. Please resend a new one.'
-        : 'Incorrect OTP. Please try again.');
-      return;
+    if(!alreadyVerified){
+      const {error}=await sb.auth.verifyOtp({email:otpContext.email, token:code, type:'email'});
+      if(error){
+        showAuthError('otp-error',/expired/i.test(error.message||'')
+          ? 'This OTP has expired. Please resend a new one.'
+          : 'Incorrect OTP. Please try again.');
+        return;
+      }
     }
-    if(otpContext.purpose==='register-email'){
+    if(isRegisterFlow){
+      // Code is correct: create the account right away (no extra "Create Account" tap).
+      // If saving the profile fails, the code is already used up, so a retry skips verifyOtp.
       const p=otpContext.pendingProfile;
       registerEmailVerified=true;
       registerEmailVerifiedFor=otpContext.email;
-      clearInterval(otpResendTimer);
-      otpContext=null;
       $('reg-phone').value=p.phone;
       $('reg-name').value=p.name;
       $('reg-designation').value=p.designation;
       $('reg-email').value=p.email;
       syncRegisterEmailUI();
-      showToast('Email verified');
-      goto('register');
+      await completeRegistration('otp-error','otp-verify-btn');
+      if(!otpContext) clearInterval(otpResendTimer);
       return;
     }
     await refreshAuthFromSession();
@@ -4303,6 +4321,7 @@ async function doVerifyOtp(){
     history.replaceState({screen:target},'', '#/'+target);
     goto(target,{fromPopstate:true});
   }finally{
+    otpVerifying = false;
     setBtnBusy('otp-verify-btn',false);
   }
 }
