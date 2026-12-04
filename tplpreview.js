@@ -70,19 +70,8 @@
     var html = '<div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;">'
       + '<div style="width:46%;max-width:190px;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.18);flex:none;">'+thumb(cur,color)+'</div>'
       + '<div style="font-size:12px;line-height:1.5;"><div style="font-weight:800;font-size:14px;">'+cur+'</div>'
-      + '<div class="muted">Preview of how your invoice PDF will look. Tap any style below to pick it, then press Save.</div></div></div>'
-      + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">';
-    NAMES.forEach(function(n){
-      var on = n===cur;
-      html += '<div data-tpl="'+n+'" style="cursor:pointer;text-align:center;">'
-        + '<div style="border-radius:6px;overflow:hidden;border:2px solid '+(on?'var(--red,#c0392b)':'transparent')+';box-shadow:0 1px 5px rgba(0,0,0,.16);">'+thumb(n,color)+'</div>'
-        + '<div style="font-size:11px;margin-top:4px;font-weight:'+(on?'800':'600')+';">'+n+'</div></div>';
-    });
-    html += '</div>';
+      + '<div class="muted">Preview of how your invoice PDF will look. Choose a style from the dropdown above, then press Save.</div></div></div>';
     host.innerHTML = html;
-    host.querySelectorAll('[data-tpl]').forEach(function(el){
-      el.onclick = function(){ sel.value = el.getAttribute('data-tpl'); last=''; build(); };
-    });
   }
   setInterval(function(){ try{ build(); }catch(e){} }, 700);
 })();
