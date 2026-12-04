@@ -3714,7 +3714,152 @@ function renderBizLogoPreview(){
     removeBtn.style.display = 'none';
   }
 }
+/* ===== Logo cropper: adjust the logo inside a circle before upload ===== */
+function openLogoCropper(file){
+  return new Promise(function(resolve){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onerror = function(){ URL.revokeObjectURL(url); resolve(file); };
+    img.onload = function(){
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      if(!iw || !ih){ URL.revokeObjectURL(url); resolve(file); return; }
+      var SIZE = Math.max(220, Math.min(320, window.innerWidth - 72));
+      var R = SIZE/2 - 10;
+      var sMin = (2*R)/Math.max(iw, ih);
+      var sCover = (2*R)/Math.min(iw, ih);
+      var sMax = Math.max(sCover*4, sMin*2);
+      var s = (Math.max(iw, ih)/Math.min(iw, ih) > 1.3) ? sMin : sCover;
+      var ox = 0, oy = 0;
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+
+      var ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:100000;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;';
+      ov.innerHTML =
+        '<div style="background:#fff;border-radius:18px;padding:18px;width:'+(SIZE+36)+'px;max-width:100%;text-align:center;box-sizing:border-box;">'
+        +'<div style="font-weight:700;font-size:16px;margin-bottom:4px;color:#222;">Adjust logo</div>'
+        +'<div style="font-size:12px;color:#777;margin-bottom:12px;line-height:1.4;">Drag to move and use the slider to zoom. The circle shows how it will look on your invoice.</div>'
+        +'<div class="lc-box" style="width:'+SIZE+'px;height:'+SIZE+'px;margin:0 auto;touch-action:none;border-radius:12px;overflow:hidden;"><canvas class="lc-cv" style="width:'+SIZE+'px;height:'+SIZE+'px;display:block;"></canvas></div>'
+        +'<input class="lc-zoom" type="range" min="0" max="100" step="0.5" value="0" style="width:100%;margin:14px 0 12px;">'
+        +'<div style="display:flex;gap:10px;">'
+        +'<button type="button" class="btn line lc-cancel" style="flex:1;">Cancel</button>'
+        +'<button type="button" class="btn lc-ok" style="flex:1;">Use this</button>'
+        +'</div></div>';
+      document.body.appendChild(ov);
+
+      var box = ov.querySelector('.lc-box');
+      var cv = ov.querySelector('.lc-cv');
+      var slider = ov.querySelector('.lc-zoom');
+      cv.width = SIZE*dpr; cv.height = SIZE*dpr;
+      var ctx = cv.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      function clamp(){
+        var hx = (iw*s - 2*R)/2, hy = (ih*s - 2*R)/2;
+        ox = hx > 0 ? Math.max(-hx, Math.min(hx, ox)) : 0;
+        oy = hy > 0 ? Math.max(-hy, Math.min(hy, oy)) : 0;
+      }
+      function draw(){
+        ctx.clearRect(0, 0, SIZE, SIZE);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, SIZE, SIZE);
+        ctx.drawImage(img, SIZE/2 + ox - iw*s/2, SIZE/2 + oy - ih*s/2, iw*s, ih*s);
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.beginPath();
+        ctx.rect(0, 0, SIZE, SIZE);
+        ctx.arc(SIZE/2, SIZE/2, R, 0, Math.PI*2, true);
+        ctx.fill('evenodd');
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(SIZE/2, SIZE/2, R, 0, Math.PI*2);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+      }
+      function setScale(v){
+        var ns = Math.max(sMin, Math.min(sMax, v));
+        ox *= ns/s; oy *= ns/s;
+        s = ns;
+        slider.value = sMax > sMin ? ((s - sMin)/(sMax - sMin))*100 : 0;
+        clamp(); draw();
+      }
+      slider.addEventListener('input', function(){
+        setScale(sMin + (sMax - sMin)*(parseFloat(slider.value)/100));
+      });
+      box.addEventListener('wheel', function(e){
+        e.preventDefault();
+        setScale(s * (e.deltaY < 0 ? 1.08 : 0.92));
+      }, { passive:false });
+
+      var pts = {}, lastDist = 0;
+      function dist(){
+        var k = Object.keys(pts);
+        if(k.length < 2) return 0;
+        var a = pts[k[0]], b = pts[k[1]];
+        return Math.sqrt((a.x-b.x)*(a.x-b.x) + (a.y-b.y)*(a.y-b.y));
+      }
+      box.addEventListener('pointerdown', function(e){
+        try{ box.setPointerCapture(e.pointerId); }catch(_){}
+        pts[e.pointerId] = { x:e.clientX, y:e.clientY };
+        if(Object.keys(pts).length === 2) lastDist = dist();
+      });
+      box.addEventListener('pointermove', function(e){
+        var prev = pts[e.pointerId];
+        if(!prev) return;
+        var nx = e.clientX, ny = e.clientY;
+        pts[e.pointerId] = { x:nx, y:ny };
+        var n = Object.keys(pts).length;
+        if(n === 1){
+          ox += nx - prev.x; oy += ny - prev.y;
+          clamp(); draw();
+        }else if(n === 2){
+          var d = dist();
+          if(lastDist > 0 && d > 0) setScale(s * d/lastDist);
+          lastDist = d;
+        }
+      });
+      function up(e){ delete pts[e.pointerId]; lastDist = 0; }
+      box.addEventListener('pointerup', up);
+      box.addEventListener('pointercancel', up);
+
+      function finish(ok){
+        if(ov.parentNode) ov.parentNode.removeChild(ov);
+        if(!ok){ URL.revokeObjectURL(url); resolve(null); return; }
+        var OUT = 512, k = OUT/(2*R);
+        var c = document.createElement('canvas');
+        c.width = OUT; c.height = OUT;
+        var x = c.getContext('2d');
+        x.fillStyle = '#fff';
+        x.fillRect(0, 0, OUT, OUT);
+        x.drawImage(img, (R + ox - iw*s/2)*k, (R + oy - ih*s/2)*k, iw*s*k, ih*s*k);
+        c.toBlob(function(b){
+          URL.revokeObjectURL(url);
+          if(!b){ resolve(file); return; }
+          resolve(new File([b], 'logo.png', { type:'image/png' }));
+        }, 'image/png');
+      }
+      ov.querySelector('.lc-cancel').onclick = function(){ finish(false); };
+      ov.querySelector('.lc-ok').onclick = function(){ finish(true); };
+
+      setScale(s);
+    };
+    img.src = url;
+  });
+}
 async function handleLogoSelect(event){
+  const file = event.target.files && event.target.files[0];
+  event.target.value = '';
+  if(!file) return;
+  if(!file.type || !file.type.startsWith('image/')){
+    showToast('Please choose an image file');
+    return;
+  }
+  let cropped = null;
+  try{ cropped = await openLogoCropper(file); }catch(e){ console.error(e); cropped = file; }
+  if(!cropped) return;
+  return _handleLogoSelectOrig({ target:{ files:[cropped], value:'' } });
+}
+async function _handleLogoSelectOrig(event){
   const file = event.target.files && event.target.files[0];
   event.target.value = '';
   if(!file) return;
