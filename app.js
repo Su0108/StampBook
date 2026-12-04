@@ -2121,6 +2121,7 @@ function renderInvoices(){
 }
 function setInvFilter(f){ invFilter=f; renderInvoices(); }
 function renderInvoiceDetail(){
+  ensureUpiClaimPoll(currentInvoiceId);
   const inv = computeInvoice(getDisplayInvoice(currentInvoiceId));
   const c = getDisplayClient(inv.clientId);
   const backBtn = $('invd-back');
@@ -2241,16 +2242,30 @@ async function loadUpiClaimBanner(invId){
   if(!el) return;
   try{
     const { data, error } = await sb.from('upi_payment_claims')
-    .select('claimed_at').eq('invoice_id', invId)
+    .select('claimed_at').eq('invoice_id', invId).is('cancelled_at', null)
     .order('claimed_at', { ascending:false }).limit(1).maybeSingle();
     if(error || !data) return;
     const stillThere = $('upi-claim-banner');
     if(!stillThere) return;
     stillThere.innerHTML = `<div class="card" style="margin-top:14px;background:var(--amber-50,#FFF7E8);border-color:var(--amber-200,#F5D68C);">
 <div style="font-size:13px;font-weight:700;">${ic('bell',15)} Client says they paid</div>
-<div class="muted" style="font-size:12px;margin-top:4px;">Marked as paid via UPI on ${fmtDate(data.claimed_at)}. Verify it landed in your account, then use "Add Payment" below.</div>
+<div class="muted" style="font-size:12px;margin-top:4px;">Marked as paid via UPI on ${fmtDate(data.claimed_at)}. Check your account: did the money arrive?</div>
+<div style="display:flex;gap:8px;margin-top:10px;">
+<button class="btn" style="flex:1;margin:0;" onclick="prefillPayment('${invId}', (invoices.find(i=>i.id==='${invId}')||{}).clientId)">Yes, add payment</button>
+<button class="btn line" style="flex:1;margin:0;color:var(--red);border-color:var(--red-100);" onclick="rejectUpiClaim('${invId}')">No, not received</button>
+</div>
 </div>`;
   }catch(e){  }
+}
+async function rejectUpiClaim(invId){
+  if(!confirm('Mark this payment as NOT received? The client will see the payment QR again.')) return;
+  const { error } = await sb.from('upi_payment_claims')
+    .update({ cancelled_at: new Date().toISOString() })
+    .eq('invoice_id', invId).is('cancelled_at', null);
+  if(error){ showToast('Could not update: ' + error.message); return; }
+  const el = $('upi-claim-banner');
+  if(el) el.innerHTML = '';
+  showToast('Marked as not received. The client can pay again.');
 }
 function guardSubmit(key, btn){
   if(submitLocks.has(key)) return false;
@@ -2886,8 +2901,30 @@ async function confirmUpiClaim(){
   }
 }
 async function resetUpiClaim(invId){
+  try{ await sb.rpc('cancel_upi_claim', { p_invoice_id: invId }); }catch(e){}
   publicUpiClaimedAt = null;
   renderInvoiceDetail();
+}
+// While the client page says "waiting for confirmation", keep checking so the QR comes back
+// as soon as the business owner answers "not received" (or the payment is recorded).
+let upiClaimPoll = null;
+function ensureUpiClaimPoll(invId){
+  clearInterval(upiClaimPoll);
+  upiClaimPoll = null;
+  if(!publicInvoiceView || !publicUpiClaimedAt || !invId) return;
+  upiClaimPoll = setInterval(async ()=>{
+    if(!publicInvoiceView || currentInvoiceId !== invId){ clearInterval(upiClaimPoll); upiClaimPoll = null; return; }
+    if(document.hidden) return;
+    const beforeClaim = publicUpiClaimedAt;
+    const beforePaid = publicInvoiceData ? publicInvoiceData.paid : null;
+    try{
+      if(!(await loadPublicInvoice(invId))) return;
+    }catch(e){ return; }
+    if(beforeClaim !== publicUpiClaimedAt || beforePaid !== (publicInvoiceData ? publicInvoiceData.paid : null)){
+      renderInvoiceDetail();
+      if(beforeClaim && !publicUpiClaimedAt) showToast('The business has not received your payment yet. Please pay again.');
+    }
+  }, 15000);
 }
 let razorpayScriptPromise = null;
 function loadRazorpayScript(){
@@ -3347,6 +3384,12 @@ async function savePayment(btn){
         inv.paid = (inv.paid||0) + amount;
         await sb.from('invoices').update({ paid: inv.paid }).eq('id', invoiceId);
       }
+    }
+    if(invoiceId){
+      try{
+        await sb.from('upi_payment_claims').update({ cancelled_at: new Date().toISOString() })
+          .eq('invoice_id', invoiceId).is('cancelled_at', null);
+      }catch(e){}
     }
     logActivity('Payment received', rupee(amount)+' from '+(clientById(clientId)||{}).name, 'paid', 'payment');
     showToast('Payment recorded');
