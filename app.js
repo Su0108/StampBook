@@ -4616,11 +4616,28 @@ goto = function(screen, opts){
       f.readAsDataURL(blob);
     });
   }
+  // Pick a free file name: "name.pdf", then "name (1).pdf", "name (2).pdf" ...
+  async function uniqueDocName(FS, name){
+    var existing = {};
+    try{
+      var r = await FS.readdir({ path: 'StampBook', directory: 'DOCUMENTS' });
+      (r && r.files || []).forEach(function(f){ existing[typeof f === 'string' ? f : f.name] = true; });
+    }catch(e){}
+    if(!existing[name]) return name;
+    var m = /^(.*?)(\.[^.]*)?$/.exec(name);
+    var base = m[1], ext = m[2] || '';
+    for(var i = 1; i < 1000; i++){
+      var cand = base + ' (' + i + ')' + ext;
+      if(!existing[cand]) return cand;
+    }
+    return base + ' (' + Date.now() + ')' + ext;
+  }
   async function saveNative(blob, name){
     const FS = cap.Plugins.Filesystem;
     const data = await toBase64(blob);
     try {
       try { await FS.requestPermissions(); } catch(e){}
+      name = await uniqueDocName(FS, name);
       const wr = await FS.writeFile({ path: 'StampBook/' + name, data: data, directory: 'DOCUMENTS', recursive: true });
       try {
         await cap.Plugins.LocalNotifications.schedule({ notifications: [{ channelId: 'stampbook_sound',
