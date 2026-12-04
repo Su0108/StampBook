@@ -701,7 +701,6 @@
         <div class="field"><label>GSTIN</label><input id="biz-gstin"></div>
         <div class="field"><label>PAN</label><input id="biz-pan"></div>
       </div>
-      <div class="field"><label>UPI ID</label><input id="biz-upi" placeholder="yourshop@bankname" autocapitalize="off" autocomplete="off" spellcheck="false"><div class="muted" style="font-size:11px;margin-top:4px;">Enter your merchant UPI ID. You can also use your own personal UPI ID here.</div></div>
       <div class="row">
         <div class="field"><label>Invoice Prefix</label><input id="biz-prefix"></div>
         <div class="field"><label>Next Invoice No.</label><input id="biz-nextno" type="number"></div>
@@ -715,6 +714,7 @@
           <option>Classic</option><option>Minimal</option><option>Bold</option><option>Modern</option>
           <option>Luxe</option><option>Editorial</option><option>Aster</option>
           <option>Ledger</option><option>Stamp</option><option>Spine</option>
+          <option>Ocean</option><option>Sunset</option><option>Forest</option><option>Slate</option><option>Rose</option><option>Indigo</option><option>Press</option><option>Seal</option><option>Cobalt</option>
         </select>
       </div>
 
@@ -740,7 +740,6 @@
         </div>
       </div>
 
-      <button class="btn" onclick="saveBusiness()">Save Business Settings</button>
 
       <div class="card" style="margin-top:22px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
@@ -765,6 +764,7 @@
         </div>
         <div class="muted" style="font-size:12px;margin-top:4px;line-height:1.5;">Let clients pay your invoices online. Your own gateway account, your own money — StampBook never touches the funds. Choose Razorpay or your UPI ID.</div>
         <div style="height:14px;"></div>
+        <div class="field"><label>UPI ID</label><input id="biz-upi" placeholder="yourshop@bankname" autocapitalize="off" autocomplete="off" spellcheck="false"><div class="muted" style="font-size:11px;margin-top:4px;">Enter your merchant UPI ID. You can also use your own personal UPI ID here.</div></div>
         <div class="field"><label>Payment Gateway</label>
           <select id="pg-gateway" onchange="renderGatewayFields()">
             <option value="">None</option>
@@ -781,15 +781,15 @@
 
         <div id="pg-fields-upi" style="display:none;">
           <div class="muted" style="font-size:12px;line-height:1.5;margin-bottom:10px;" id="pg-upi-note">
-            Uses the UPI ID (merchant or personal) from Business Settings above. The client sees a "Scan to Pay" QR code with the amount and your UPI ID, and tapping "Pay Online" opens their UPI app directly with the amount filled in — no Razorpay account needed.
+            Uses the UPI ID (merchant or personal) entered above. The client sees a "Scan to Pay" QR code with the amount and your UPI ID, and tapping "Pay Online" opens their UPI app directly with the amount filled in — no Razorpay account needed.
           </div>
           <div class="muted" style="font-size:11.5px;line-height:1.5;color:var(--red);">
             Note: since this doesn't go through a gateway, StampBook can't confirm whether the payment actually went through. The invoice status won't change automatically — mark it paid yourself with "Add Payment" once you've received it.
           </div>
         </div>
 
-        <button class="btn" style="margin-top:14px;" onclick="savePaymentGatewaySettings()">Save Payment Settings</button>
       </div>
+      <button class="btn" style="margin-top:18px;" onclick="saveBusinessAll(this)">Save All Settings</button>
     </div>
   </div>
 
@@ -1259,6 +1259,6 @@
 <script src="extra.js"></script>
 <script src="getapp.js"></script>
 <script src="chat.js"></script>
-<script src="extra.js"></script>
+<script src="tplpreview.js"></script>
 </body>
 </html>

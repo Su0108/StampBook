@@ -253,6 +253,7 @@ function clearCachedData(uid){
 function mapClientRow(c){
   return { id:c.id, name:c.name, phone:c.phone||'', email:c.email||'', address:c.address||'', gstin:c.gstin||'', notes:c.notes||'' };
 }
+window.TPL_PRESETS = { Ocean:{base:'Modern',hex:'#0b6e99',rgb:[11,110,153]}, Sunset:{base:'Bold',hex:'#e65c00',rgb:[230,92,0]}, Forest:{base:'Ledger',hex:'#276e45',rgb:[39,110,69]}, Slate:{base:'Minimal',hex:'#374151',rgb:[55,65,81]}, Rose:{base:'Classic',hex:'#c2185b',rgb:[194,24,91]}, Indigo:{base:'Spine',hex:'#3f51b5',rgb:[63,81,181]}, Press:{base:'Editorial',hex:'#8e1b2d',rgb:[142,27,45]}, Seal:{base:'Stamp',hex:'#0f766e',rgb:[15,118,110]}, Cobalt:{base:'Classic',hex:'#1d4ed8',rgb:[29,78,216]} };
 const BIZ_DEFAULTS = { prefix:'SB', template:'Classic', currency:'INR', themeColor:'#C0392B' };
 function mapBusinessRow(b, nextNo){
   return {
@@ -2440,9 +2441,10 @@ async function buildInvoicePDF(invId){
   const doc = new jsPDF({ unit:'pt', format:'a4' });
   const pageW = doc.internal.pageSize.getWidth();
   const margin = 40;
-  const theme = hexToRgb(business.themeColor);
+  const _pre = (window.TPL_PRESETS||{})[business.template];
+  const theme = (_pre && /^#?c0392b$/i.test(String(business.themeColor||'').trim())) ? _pre.rgb : hexToRgb(business.themeColor);
   const supportedTemplates = ['Classic','Minimal','Bold','Modern','Luxe','Editorial','Aster','Ledger','Stamp','Spine'];
-  const tpl = supportedTemplates.includes(business.template) ? business.template : 'Classic';
+  const tpl = _pre ? _pre.base : (supportedTemplates.includes(business.template) ? business.template : 'Classic');
   const contentInset = ['Modern','Aster'].includes(tpl) ? 16 : (tpl==='Spine' ? 44 : 0);
   const plainTpl = ['Minimal','Modern','Editorial','Aster','Ledger','Stamp','Spine'];
   const tf = tpl==='Ledger' ? 'times' : 'helvetica';
@@ -3809,8 +3811,8 @@ function hexToRgb(hex){
   const n = parseInt(m[1], 16);
   return [(n>>16)&255, (n>>8)&255, n&255];
 }
-async function saveBusiness(){
-  { const _u = $('biz-upi').value.trim(); if(_u && !isMerchantUpiId(_u)){ alert(MERCHANT_UPI_MSG); return; } }
+async function saveBusiness(silent){
+  { const _u = $('biz-upi').value.trim(); if(_u && !isMerchantUpiId(_u)){ alert(MERCHANT_UPI_MSG); return false; } }
   business.name = $('biz-name').value.trim() || business.name;
   business.address = $('biz-address').value;
   business.gstin = $('biz-gstin').value;
@@ -3826,10 +3828,20 @@ async function saveBusiness(){
   const ok = await saveState();
   if(!ok){
     alert('Could not save business settings. Please check your internet connection and try again.');
-    return;
+    return false;
   }
-  showToast('Business settings saved');
-  goto('profile');
+  if(!silent){ showToast('Business settings saved'); goto('profile'); }
+  return true;
+}
+async function saveBusinessAll(btn){
+  if(!guardSubmit('saveBizAll', btn)) return;
+  try{
+    if(!(await savePaymentGatewaySettings(true))) return;
+    if(!(await saveBusiness(true))) return;
+    showToast('All settings saved');
+    try{ renderPaymentGatewaySettings(); }catch(e){}
+    goto('profile');
+  } finally { releaseSubmit('saveBizAll', btn); }
 }
 function renderGatewayFields(){
   const g = $('pg-gateway').value;
@@ -3838,8 +3850,8 @@ function renderGatewayFields(){
   const note = $('pg-upi-note');
   if(g==='upi' && note){
     note.innerHTML = business.upi
-    ? `Uses your UPI ID (<strong>${business.upi}</strong>) from Business Settings above. Tapping "Pay Online" opens the client's UPI app directly with the amount filled in — no Razorpay account needed.`
-    : `Add a merchant UPI ID in Business Settings above first, then come back and save this.`;
+    ? `Uses your UPI ID (<strong>${business.upi}</strong>) entered above. Tapping "Pay Online" opens the client's UPI app directly with the amount filled in — no Razorpay account needed.`
+    : `Enter your UPI ID above first, then save.`;
   }
 }
 async function renderPaymentGatewaySettings(){
@@ -3862,32 +3874,32 @@ async function renderPaymentGatewaySettings(){
     pill.className = 'pill Cancelled';
   }
 }
-async function savePaymentGatewaySettings(){
-  if(!currentAuth) return;
+async function savePaymentGatewaySettings(silent){
+  if(!currentAuth) return false;
   const activeGateway = $('pg-gateway').value || null;
   const razorpay_key_id = $('rp-keyid').value.trim();
   const razorpay_key_secret = $('rp-secret').value.trim();
   const razorpay_is_live = true; // always live
   if(activeGateway === 'razorpay' && (!razorpay_key_id || !razorpay_key_secret)){
     alert('Add your Razorpay Key ID and Key Secret before making it the active gateway.');
-    return;
+    return false;
   }
   if(activeGateway === 'upi' && !$('biz-upi').value.trim()){
-    alert('Add a merchant UPI ID in Business Settings above before making it the active gateway.');
-    return;
+    alert('Add your UPI ID above before making it the active gateway.');
+    return false;
   }
   if(activeGateway === 'upi' && !isMerchantUpiId($('biz-upi').value)){
     alert(MERCHANT_UPI_MSG);
-    return;
+    return false;
   }
   const { error: pgError } = await sb.from('payment_gateway_settings').upsert({
       user_id: currentAuth.id, active_gateway: activeGateway,
       razorpay_key_id, razorpay_key_secret, razorpay_is_live,
       updated_at: new Date().toISOString()
     }, { onConflict: 'user_id' });
-  if(pgError){ alert('Could not save payment settings: '+pgError.message); return; }
-  showToast('Payment settings saved');
-  renderPaymentGatewaySettings();
+  if(pgError){ alert('Could not save payment settings: '+pgError.message); return false; }
+  if(!silent){ showToast('Payment settings saved'); renderPaymentGatewaySettings(); }
+  return true;
 }
 async function buildNotifItems(){
   const items = [];
@@ -4464,12 +4476,13 @@ goto = function(screen, opts){
     const data = await toBase64(blob);
     try {
       try { await FS.requestPermissions(); } catch(e){}
-      await FS.writeFile({ path: 'StampBook/' + name, data: data, directory: 'DOCUMENTS', recursive: true });
+      const wr = await FS.writeFile({ path: 'StampBook/' + name, data: data, directory: 'DOCUMENTS', recursive: true });
       try {
         await cap.Plugins.LocalNotifications.schedule({ notifications: [{ channelId: 'stampbook_sound',
           id: Date.now() % 2147483647,
           title: 'PDF saved',
-          body: name + ' saved in Documents/StampBook'
+          body: name + ' saved in Documents/StampBook — tap to open',
+          extra: { openFile: (wr && wr.uri) || '' }
         }]});
       } catch(e){}
     } catch(err) {
@@ -4482,6 +4495,16 @@ goto = function(screen, opts){
         if(!/cancel/i.test(String(e && e.message))) throw e;
       }
     }
+  }
+  if(native){
+    try{
+      cap.Plugins.LocalNotifications.addListener('localNotificationActionPerformed', function(a){
+        var ex = a && a.notification && a.notification.extra;
+        if(ex && ex.openFile && cap.Plugins.AppUpdater && cap.Plugins.AppUpdater.openFile){
+          cap.Plugins.AppUpdater.openFile({ uri: ex.openFile, mime: 'application/pdf' }).catch(function(e){ showToast('Could not open PDF'); });
+        }
+      });
+    }catch(e){}
   }
   window.saveDoc = function(doc, name){
     if(!native){ doc.save(name); return; }

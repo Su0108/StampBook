@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Environment;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.content.pm.PackageInfoCompat;
 
 import com.getcapacitor.JSObject;
@@ -107,6 +108,27 @@ public class AppUpdater extends Plugin {
         }
     }
 
+
+    @PluginMethod
+    public void openFile(PluginCall call) {
+        String uriStr = call.getString("uri");
+        String mime = call.getString("mime", "application/pdf");
+        if (uriStr == null || uriStr.isEmpty()) { call.reject("uri required"); return; }
+        try {
+            Context ctx = getContext();
+            String path = uriStr.startsWith("file://") ? Uri.parse(uriStr).getPath() : uriStr;
+            File f = new File(path);
+            if (!f.exists()) { call.reject("file not found"); return; }
+            Uri content = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", f);
+            Intent view = new Intent(Intent.ACTION_VIEW);
+            view.setDataAndType(content, mime);
+            view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            ctx.startActivity(view);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Cannot open: " + e.getMessage());
+        }
+    }
 
     // ---------- Over-the-air web bundle update (no APK install) ----------
 
