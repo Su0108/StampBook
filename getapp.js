@@ -20,3 +20,12 @@
     row.style.display = '';
   })();
 })();
+(function(){
+  function hide(){
+    var r=document.getElementById('row-getapp');
+    var native=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();
+    if(r&&native)r.style.display='none';
+  }
+  document.addEventListener('DOMContentLoaded',hide);
+  setInterval(hide,2000);
+})();
