@@ -454,13 +454,16 @@ function getDisplayBusiness(){
   return (publicInvoiceView && publicBusinessData) ? publicBusinessData : business;
 }
 async function saveState(){
-  if(!currentAuth || publicInvoiceView) return;
-  await sb.from('business_settings').upsert({
+  if(!currentAuth || publicInvoiceView) return false;
+  const { error } = await sb.from('business_settings').upsert({
       user_id: currentAuth.id, name:business.name, address:business.address, gstin:business.gstin, pan:business.pan,
       bank_name:business.bankName, account:business.account, ifsc:business.ifsc, upi:business.upi,
       prefix:business.prefix, next_no:business.nextNo, tax:business.tax, currency:business.currency,
       terms:business.terms, template:business.template, logo_url:business.logoUrl, theme_color:business.themeColor
     }, { onConflict: 'user_id' });
+  if(error){ console.error('saveState failed', error); return false; }
+  saveCachedData();
+  return true;
 }
 function logActivity(text, sub, bucket, type){
   const row = {id:uid(), type, bucket, date:todayISO(), text, sub};
@@ -3806,7 +3809,7 @@ function hexToRgb(hex){
   const n = parseInt(m[1], 16);
   return [(n>>16)&255, (n>>8)&255, n&255];
 }
-function saveBusiness(){
+async function saveBusiness(){
   { const _u = $('biz-upi').value.trim(); if(_u && !isMerchantUpiId(_u)){ alert(MERCHANT_UPI_MSG); return; } }
   business.name = $('biz-name').value.trim() || business.name;
   business.address = $('biz-address').value;
@@ -3819,7 +3822,12 @@ function saveBusiness(){
   business.terms = $('biz-terms').value.trim();
   business.template = $('biz-template').value;
   business.themeColor = $('biz-theme-color').value || business.themeColor;
-  saveState();
+  saveCachedData();
+  const ok = await saveState();
+  if(!ok){
+    alert('Could not save business settings. Please check your internet connection and try again.');
+    return;
+  }
   showToast('Business settings saved');
   goto('profile');
 }
@@ -4070,7 +4078,6 @@ async function finishBoot(){
     }, wait);
 }
 finishBoot();
-window.addEventListener('beforeunload', ()=>{ saveState(); });
 let registerEmailVerified = false;
 let registerEmailVerifiedFor = '';
 let regCaptchaToken = null;
