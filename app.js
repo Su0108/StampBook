@@ -4684,8 +4684,23 @@ function pushPlugin(){
   if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return null;
   return (cap.Plugins && cap.Plugins.PushNotifications) || null;
 }
-function openPushScreen(screen){
+function openPushScreen(screen, invoiceId){
   screen = screen || 'notifications';
+  // Tapping a "client says they paid" notification opens that invoice.
+  if(invoiceId){
+    var tries = 0;
+    var timer = setInterval(function(){
+      tries++;
+      if(getAuth() && typeof invoices !== 'undefined' && invoices.some(function(i){ return i.id === invoiceId; })){
+        clearInterval(timer);
+        openInvoice(invoiceId);
+      } else if(tries > 30){   // ~9s: data never loaded, fall back to the invoice list
+        clearInterval(timer);
+        if(getAuth()) goto('invoices');
+      }
+    }, 300);
+    return;
+  }
   // Give the app a moment to finish booting when it was opened by the tap.
   setTimeout(function(){
     if(!getAuth() || !$('screen-'+screen)) return;
@@ -4712,7 +4727,7 @@ async function initPush(){
         const body = (n && n.body) || data.body || '';
         const LN = window.Capacitor.Plugins.LocalNotifications;
         if(LN){
-          LN.schedule({ notifications: [{ id: Date.now() % 2147483647, title: title, body: body, channelId: PUSH_CHANNEL_ID, extra: { screen: data.screen || 'notifications' } }] }).catch(function(){ showToast(title); });
+          LN.schedule({ notifications: [{ id: Date.now() % 2147483647, title: title, body: body, channelId: PUSH_CHANNEL_ID, extra: { screen: data.screen || 'notifications', invoice_id: data.invoice_id || '' } }] }).catch(function(){ showToast(title); });
         } else {
           showToast(title);
         }
@@ -4720,13 +4735,13 @@ async function initPush(){
       });
       await PN.addListener('pushNotificationActionPerformed', function(a){
         const data = (a && a.notification && a.notification.data) || {};
-        openPushScreen(data.screen);
+        openPushScreen(data.screen, data.invoice_id);
       });
       const LN = window.Capacitor.Plugins.LocalNotifications;
       if(LN && LN.addListener){
         await LN.addListener('localNotificationActionPerformed', function(a){
           const extra = a && a.notification && a.notification.extra;
-          if(extra && extra.screen) openPushScreen(extra.screen);
+          if(extra && extra.screen) openPushScreen(extra.screen, extra.invoice_id);
         });
       }
     }
