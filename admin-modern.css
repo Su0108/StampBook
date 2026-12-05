@@ -1,0 +1,271 @@
+/* ==========================================================================
+   Modern Admin Panel — scoped overrides (loaded after style.css)
+   Only affects #screen-admin, #screen-admin-user-detail, #screen-admin-notices
+   ========================================================================== */
+#screen-admin,
+#screen-admin-user-detail,
+#screen-admin-notices{
+  --adm-radius:18px;
+  --adm-shadow:0 1px 2px rgba(34,29,27,.05), 0 10px 26px -16px rgba(34,29,27,.28);
+  background:var(--bg);
+  padding-bottom:72px;
+}
+body.dark-mode #screen-admin,
+body.dark-mode #screen-admin-user-detail,
+body.dark-mode #screen-admin-notices{
+  --adm-shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 26px -16px rgba(0,0,0,.7);
+}
+
+/* keep content readable on wide screens */
+#screen-admin > *,
+#screen-admin-user-detail > *,
+#screen-admin-notices > *{
+  max-width:900px;
+  margin-left:auto;
+  margin-right:auto;
+}
+
+/* ---------- Header ---------- */
+#screen-admin .topbar,
+#screen-admin-user-detail .topbar,
+#screen-admin-notices .topbar{
+  padding:24px 20px 14px;
+  align-items:flex-end;
+}
+#screen-admin .topbar h1,
+#screen-admin-user-detail .topbar h1,
+#screen-admin-notices .topbar h1{
+  font-size:26px;
+  letter-spacing:-.6px;
+  line-height:1.1;
+}
+#screen-admin-user-detail .topbar h1,
+#screen-admin-notices .topbar h1{ font-size:21px; letter-spacing:-.3px; }
+#screen-admin .topbar > div:first-child > .muted{
+  font-size:11px !important;
+  font-weight:800;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--red);
+  margin-bottom:4px;
+}
+#screen-admin .iconbtn,
+#screen-admin-user-detail .iconbtn,
+#screen-admin-notices .iconbtn{
+  border-radius:13px;
+  width:40px; height:40px; min-width:40px;
+  box-shadow:var(--adm-shadow);
+}
+#screen-admin .iconbtn.solid,
+body.dark-mode #screen-admin .iconbtn.solid{ background:var(--red); color:#fff; border-color:transparent; box-shadow:0 8px 18px -10px var(--red); }
+
+/* ---------- KPI grid ---------- */
+#screen-admin .admin-statgrid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  padding:6px 20px 0;
+}
+#screen-admin .stat{
+  --stat-accent:var(--line);
+  position:relative;
+  overflow:hidden;
+  text-align:left;
+  padding:14px 14px 13px 18px;
+  border-radius:var(--adm-radius);
+  box-shadow:var(--adm-shadow);
+}
+#screen-admin .stat::before{
+  content:"";
+  position:absolute; left:0; top:14px; bottom:14px;
+  width:4px; border-radius:0 4px 4px 0;
+  background:var(--stat-accent);
+}
+#screen-admin .stat .muted{
+  font-size:10.5px !important;
+  font-weight:800;
+  letter-spacing:.7px;
+  text-transform:uppercase;
+}
+#screen-admin .stat .v{
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:-.6px;
+  margin-top:6px;
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
+#screen-admin .stat:has(#admin-count){ --stat-accent:var(--blue); }
+#screen-admin .stat:has(#admin-admincount){ --stat-accent:var(--slate); }
+#screen-admin .stat:has(#admin-activecount){ --stat-accent:var(--green); }
+#screen-admin .stat:has(#admin-activecount) .v{ color:var(--green); }
+#screen-admin .stat:has(#admin-suspendedcount){ --stat-accent:var(--red); }
+#screen-admin .stat:has(#admin-suspendedcount) .v{ color:var(--red); }
+#screen-admin .stat:has(#admin-invoicecount){ --stat-accent:var(--orange); }
+#screen-admin .stat:has(#admin-gatewaycount){ --stat-accent:var(--blue); }
+#screen-admin .stat:has(#admin-outstanding){ --stat-accent:var(--amber); }
+#screen-admin .stat:has(#admin-outstanding) .v{ color:var(--amber); }
+#screen-admin .stat:has(#admin-new7),
+#screen-admin .stat:has(#admin-new30){ --stat-accent:var(--green); }
+
+/* money cards go on top, full width: platform revenue (hero) + outstanding */
+#screen-admin .stat:has(#admin-revenue){
+  order:-2;
+  grid-column:1 / -1;
+  background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%);
+  border-color:transparent;
+  color:#fff;
+  padding:18px 20px;
+  box-shadow:0 14px 28px -16px var(--red);
+}
+#screen-admin .stat:has(#admin-revenue)::before{ display:none; }
+#screen-admin .stat:has(#admin-revenue) .muted{ color:rgba(255,255,255,.82); }
+#screen-admin .stat:has(#admin-revenue) .v{ font-size:34px; color:#fff; letter-spacing:-1px; }
+#screen-admin .stat:has(#admin-outstanding){
+  order:-1;
+  grid-column:1 / -1;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:14px 18px;
+}
+#screen-admin .stat:has(#admin-outstanding) .v{ margin-top:0; font-size:22px; }
+
+/* footnote under KPI grid */
+#screen-admin .admin-statgrid + .muted{
+  padding:10px 22px 0 !important;
+  font-size:11px !important;
+  text-align:center;
+  opacity:.85;
+}
+
+/* ---------- Section headings ---------- */
+#screen-admin .section-head{ padding:26px 22px 10px !important; }
+#screen-admin .section-head h2{
+  display:flex; align-items:center; gap:8px;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.9px;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+#screen-admin .section-head h2::before{
+  content:""; width:4px; height:14px; border-radius:2px; background:var(--red);
+}
+#screen-admin .px{ padding-left:20px; padding-right:20px; }
+
+/* ---------- Tabs: sticky segmented bar ---------- */
+#screen-admin #admin-main-tabs{
+  position:sticky; top:0; z-index:15;
+  margin:22px auto 0 !important;
+  padding:10px 20px;
+  gap:6px;
+  background:var(--bg);
+  background:color-mix(in srgb, var(--bg) 90%, transparent);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+#screen-admin #admin-main-tabs .chip,
+#screen-admin #admin-ticket-filters .chip{
+  padding:8px 14px;
+  border-radius:12px;
+  font-size:12.5px;
+  font-weight:700;
+  transition:background .15s, color .15s, transform .1s;
+}
+#screen-admin #admin-main-tabs .chip:active{ transform:scale(.96); }
+#screen-admin .chip.active{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+  box-shadow:0 8px 16px -10px var(--red);
+}
+#screen-admin #admin-ticket-filters{ padding-top:8px; }
+
+/* ---------- Cards, list items, user rows ---------- */
+#screen-admin .card,
+#screen-admin-user-detail .card,
+#screen-admin-notices .card{
+  border-radius:var(--adm-radius);
+  box-shadow:var(--adm-shadow);
+  padding:18px;
+}
+#screen-admin .listitem,
+#screen-admin-user-detail .listitem,
+#screen-admin-notices .listitem{
+  border-radius:16px;
+  box-shadow:var(--adm-shadow);
+  margin-bottom:10px;
+}
+#screen-admin .admin-userrow{
+  border-radius:var(--adm-radius);
+  padding:16px;
+  box-shadow:var(--adm-shadow);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+#screen-admin .admin-userrow:active{ transform:scale(.992); }
+#screen-admin .admin-userrow .top{
+  padding-bottom:10px; margin-bottom:10px;
+  border-bottom:1px dashed var(--line);
+}
+#screen-admin .admin-userrow .name{ font-size:15px; letter-spacing:-.1px; }
+#screen-admin .admin-userrow .line{ font-size:13px; gap:8px; margin-top:6px; }
+#screen-admin .admin-userrow .btn-ghost{
+  border-radius:12px;
+  padding:9px 10px !important;
+  font-size:12.5px !important;
+}
+
+/* ---------- Search, inputs, buttons ---------- */
+#screen-admin .searchbar{
+  margin:6px 20px 12px;
+  border-radius:14px;
+  box-shadow:var(--adm-shadow);
+}
+#screen-admin .field label,
+#screen-admin-notices .field label{
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.6px;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+#screen-admin .field input,
+#screen-admin .field select,
+#screen-admin .field textarea,
+#screen-admin-notices .field input,
+#screen-admin-notices .field select,
+#screen-admin-notices .field textarea{
+  border-radius:12px;
+  background:var(--card);
+}
+#screen-admin .btn,
+#screen-admin-user-detail .btn,
+#screen-admin-notices .btn{
+  border-radius:14px;
+  box-shadow:0 10px 20px -12px var(--red);
+}
+#screen-admin .btn.line,
+#screen-admin .btn.ghost,
+#screen-admin-user-detail .btn.line,
+#screen-admin-notices .btn.line{ box-shadow:none; }
+
+/* ---------- Empty states ---------- */
+#screen-admin .empty,
+#screen-admin-notices .empty{
+  padding:34px 20px;
+  border:1.5px dashed var(--line);
+  border-radius:var(--adm-radius);
+  background:transparent;
+}
+
+/* ---------- Desktop ---------- */
+@media (min-width:860px){
+  #screen-admin .admin-statgrid{ grid-template-columns:repeat(4,1fr); }
+  #screen-admin .stat:has(#admin-revenue),
+  #screen-admin .stat:has(#admin-outstanding){ grid-column:1 / -1; }
+  #screen-admin .stat:has(#admin-revenue) .v{ font-size:38px; }
+  #screen-admin .topbar h1{ font-size:30px; }
+}
+@media (prefers-reduced-motion:reduce){
+  #screen-admin *{ transition:none !important; }
+}
