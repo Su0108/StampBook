@@ -1,0 +1,63 @@
+/* StampBook — premium Total Revenue hero (loads after style.css) */
+.hero{
+  --h1:#d24a37; --h2:#b03225; --h3:#7d1f16;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255,196,170,.34) 0%, transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(60,8,4,.55) 0%, transparent 60%),
+    linear-gradient(135deg,var(--h1) 0%,var(--h2) 48%,var(--h3) 100%);
+  border-radius:26px; padding:22px 20px 18px;
+  box-shadow:0 26px 44px -22px rgba(150,35,22,.65), 0 2px 0 rgba(255,255,255,.18) inset, 0 0 0 1px rgba(255,255,255,.06) inset;
+}
+.hero::before{ /* fine grid texture */
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+  background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(90% 100% at 100% 0%,#000 0%,transparent 70%); mask-image:radial-gradient(90% 100% at 100% 0%,#000 0%,transparent 70%);
+}
+.hero::after{
+  right:-46px; top:-46px; width:190px; height:190px; border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 0 0 26px rgba(255,255,255,.035), 0 0 0 54px rgba(255,255,255,.025);
+}
+.hero > *{ position:relative; z-index:1; }
+.hero .hz-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.hero .hz-lbl{ font-size:11.5px; font-weight:800; letter-spacing:1.1px; text-transform:uppercase; opacity:.82; display:flex; align-items:center; gap:7px; }
+.hero .hz-lbl i{ width:7px; height:7px; border-radius:50%; background:#ffd9a8; box-shadow:0 0 10px #ffd9a8; }
+.hero .hz-eye{
+  width:34px; height:34px; border-radius:12px; display:grid; place-items:center; cursor:pointer; border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.12); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); transition:transform .12s;
+}
+.hero .hz-eye:active{ transform:scale(.92); }
+.hero .hz-eye svg{ width:17px; height:17px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.hero .amt{
+  font-size:40px; line-height:1.05; font-weight:800; letter-spacing:-1.4px; margin-top:10px; font-variant-numeric:tabular-nums;
+  text-shadow:0 6px 24px rgba(60,8,4,.35);
+}
+.hero .amt .cur{ font-size:.55em; font-weight:700; vertical-align:.42em; margin-right:3px; opacity:.85; letter-spacing:0; }
+
+/* collection progress */
+.hero .hz-prog{ margin-top:16px; }
+.hero .hz-row{ display:flex; justify-content:space-between; align-items:baseline; font-size:11.5px; font-weight:700; opacity:.9; margin-bottom:7px; }
+.hero .hz-row b{ font-size:12.5px; }
+.hero .hz-bar{ height:8px; border-radius:6px; background:rgba(0,0,0,.24); overflow:hidden; box-shadow:0 1px 0 rgba(255,255,255,.12); }
+.hero .hz-fill{ height:100%; width:0; border-radius:6px; background:linear-gradient(90deg,#7ff0b8,#2fd38b); box-shadow:0 0 14px rgba(47,211,139,.7); transition:width 1s cubic-bezier(.22,.9,.32,1); position:relative; }
+.hero .hz-fill::after{ content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent); transform:translateX(-120%); animation:hzShine 3.2s infinite 1.2s; }
+@keyframes hzShine{ to{ transform:translateX(220%); } }
+
+/* split tiles */
+.hero .split{ gap:10px; margin-top:16px; padding-top:0; border-top:0; }
+.hero .split > div{
+  padding:12px 13px 11px; border-radius:16px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+.hero .split .l{ font-size:10.5px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; opacity:.85; display:flex; align-items:center; gap:6px; }
+.hero .split > div:nth-child(1) .l::before,
+.hero .split > div:nth-child(2) .l::before{ content:""; width:7px; height:7px; border-radius:50%; background:#2fd38b; box-shadow:0 0 8px #2fd38b; }
+.hero .split > div:nth-child(2) .l::before{ background:#ffc857; box-shadow:0 0 8px #ffc857; }
+.hero .split .v{ font-size:18px; font-weight:800; letter-spacing:-.4px; margin-top:5px; font-variant-numeric:tabular-nums; }
+
+/* privacy mode */
+.hero.hz-hide .amt, .hero.hz-hide .split .v, .hero.hz-hide .hz-row b{ filter:blur(9px); user-select:none; }
+.hero .amt, .hero .split .v{ transition:filter .25s; }
+
+body.dark-mode .hero{ box-shadow:0 26px 44px -22px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08) inset; }
+@media (prefers-reduced-motion:reduce){ .hero .hz-fill::after{ animation:none; } }
