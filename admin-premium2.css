@@ -1,0 +1,88 @@
+/* StampBook Admin — premium layer 2: User Details, Broadcast/Push, Recent Push dropdown */
+/* entry animations on re-rendered lists feel like a "refresh" — keep them off */
+#screen-admin .card, #screen-admin-user-detail .card, #screen-admin .listitem, #screen-admin .admin-userrow,
+#screen-admin-user-detail .listitem{ animation:none !important; }
+
+/* ---------- section headings with icon chips (admin + user detail) ---------- */
+#screen-admin-user-detail .section-head{ padding:26px 4px 10px !important; }
+#screen-admin-user-detail .section-head h2, #screen-admin #admin-tab-broadcast .section-head h2{
+  display:flex; align-items:center; gap:10px; font-size:12px; font-weight:800; letter-spacing:.9px; text-transform:uppercase; color:var(--muted);
+}
+#screen-admin-user-detail .section-head h2::before{ display:none; }
+.pm-ic{ width:30px; height:30px; border-radius:10px; display:grid; place-items:center; flex:none;
+  background:linear-gradient(135deg,var(--c1,#c0392b),var(--c2,#9c2c1f)); box-shadow:0 8px 14px -8px var(--c1,#c0392b); }
+.pm-ic svg{ width:16px; height:16px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+/* ---------- User Details: profile card ---------- */
+#admin-user-detail-body > .card:first-child{ position:relative; overflow:hidden; padding:18px 20px 18px; }
+#admin-user-detail-body > .card:first-child::before{
+  content:""; position:absolute; left:0; right:0; top:0; height:86px;
+  background:radial-gradient(120% 140% at 100% 0%,rgba(255,196,170,.4),transparent 55%), linear-gradient(135deg,#d24a37,#8c2418);
+}
+#admin-user-detail-body > .card:first-child > div:first-child{ position:relative; margin-top:44px; display:flex; align-items:flex-end !important; gap:14px !important; }
+#admin-user-detail-body .avatar{
+  width:68px !important; height:68px !important; font-size:28px !important; font-weight:800; border-radius:50%;
+  background:linear-gradient(135deg,#fff,#fbe3de) !important; color:var(--red) !important; border:4px solid var(--card); box-shadow:0 12px 22px -10px rgba(120,25,15,.6);
+  display:grid; place-items:center; flex:none;
+}
+#admin-user-detail-body > .card:first-child > div:first-child > div:last-child{ padding-bottom:4px; }
+#admin-user-detail-body > .card:first-child > div:first-child > div:last-child > div:first-child{ font-size:18px !important; letter-spacing:-.3px; }
+#screen-admin-user-detail .line{ display:flex; align-items:center; gap:10px; margin-top:10px; font-size:14px; }
+#screen-admin-user-detail .line svg{ flex:none; width:16px; height:16px; color:var(--muted); }
+#screen-admin-user-detail .line .pill{ margin-right:6px; }
+#admin-user-detail-body > .card:first-child > .line:nth-of-type(1){ margin-top:16px; }
+
+/* cards + forms on user detail */
+#screen-admin-user-detail .card{ border:1px solid var(--line); }
+#screen-admin-user-detail .field input, #screen-admin-user-detail .field textarea{ border-radius:14px; }
+#screen-admin-user-detail .field input:focus, #screen-admin-user-detail .field textarea:focus{ outline:none; border-color:var(--red); box-shadow:0 0 0 3px rgba(192,57,43,.14); }
+#screen-admin-user-detail .btn:not(.line){ border-radius:16px; background:linear-gradient(135deg,var(--red),var(--red-dark)); box-shadow:0 14px 24px -14px var(--red); }
+#screen-admin-user-detail .statgrid .stat{ border-radius:16px; border:1px solid var(--line); }
+
+/* ---------- Broadcast tab: push / email cards ---------- */
+#screen-admin #admin-tab-broadcast .card{ position:relative; overflow:hidden; padding-top:20px; }
+#screen-admin #admin-tab-broadcast .card::before{ content:""; position:absolute; left:0; right:0; top:0; height:4px; background:linear-gradient(90deg,var(--red),#e8895a); }
+#screen-admin #admin-tab-broadcast .card > .muted:first-child{
+  background:var(--slate-50,#f0eeec); border-radius:12px; padding:10px 12px; line-height:1.5; font-size:11.5px !important; margin-bottom:14px !important;
+}
+#screen-admin #admin-tab-broadcast select{ appearance:none; -webkit-appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%; background-size:6px 6px,6px 6px; background-repeat:no-repeat; padding-right:38px; }
+#screen-admin #admin-tab-broadcast .field label:has(input[type=checkbox]),
+#screen-admin-user-detail .field label:has(input[type=checkbox]){
+  background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; text-transform:none; letter-spacing:0; font-size:12.5px; color:var(--ink); cursor:pointer;
+}
+.pm-count{ text-align:right; font-size:10.5px; font-weight:700; color:var(--muted); margin:-4px 2px 8px; }
+
+/* live notification preview */
+.pm-prev{ margin:2px 0 14px; padding:12px; border-radius:16px; background:linear-gradient(180deg,#2a2523,#1d1917); color:#fff; box-shadow:0 14px 26px -18px rgba(0,0,0,.7); }
+.pm-prev .tp{ font-size:10px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; opacity:.55; margin-bottom:8px; }
+.pm-prev .row{ display:flex; gap:10px; align-items:flex-start; }
+.pm-prev .ico{ width:30px; height:30px; border-radius:9px; flex:none; background:linear-gradient(135deg,#d24a37,#8c2418); display:grid; place-items:center; font-size:14px; font-weight:800; }
+.pm-prev .meta{ font-size:10.5px; opacity:.6; }
+.pm-prev .ttl{ font-size:13px; font-weight:800; margin-top:2px; word-break:break-word; }
+.pm-prev .bdy{ font-size:12px; opacity:.82; margin-top:2px; white-space:pre-wrap; word-break:break-word; max-height:64px; overflow:hidden; }
+
+/* ---------- Recent Push Notifications dropdown ---------- */
+.pm-acc{ margin:18px 0 0; }
+.pm-acc-h{
+  display:flex; align-items:center; gap:10px; padding:13px 14px; border-radius:18px; cursor:pointer; user-select:none;
+  background:var(--card); border:1px solid var(--line); box-shadow:var(--adm-shadow); transition:transform .12s;
+}
+.pm-acc-h:active{ transform:scale(.985); }
+.pm-acc-h b{ font-size:13.5px; font-weight:800; flex:1; }
+.pm-acc-h .n{ min-width:22px; height:22px; padding:0 7px; border-radius:11px; font-size:11px; font-weight:800; display:grid; place-items:center; background:var(--red-50,#fcedea); color:var(--red); }
+.pm-acc-h .chev{ width:9px; height:9px; border-right:2.2px solid var(--muted); border-bottom:2.2px solid var(--muted); transform:rotate(45deg); transition:transform .25s; margin:0 4px 3px 2px; }
+.pm-acc.open .pm-acc-h .chev{ transform:rotate(-135deg); margin-bottom:-3px; }
+.pm-acc-b{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .3s ease; }
+.pm-acc.open .pm-acc-b{ grid-template-rows:1fr; }
+.pm-acc-b > div{ overflow:hidden; min-height:0; }
+.pm-acc-b .pm-list{ padding-top:10px; }
+#admin-push-history .listitem{ position:relative; padding-left:18px; margin-bottom:10px; }
+#admin-push-history .listitem::before{ content:""; position:absolute; left:0; top:12px; bottom:12px; width:4px; border-radius:0 4px 4px 0; background:var(--red); }
+#admin-push-history .listitem[data-st="ok"]::before{ background:var(--green); }
+#admin-push-history .listitem[data-st="part"]::before{ background:var(--amber); }
+#admin-push-history .listitem[data-st="none"]::before{ background:#b8afa9; }
+.pm-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; font-size:11px; color:var(--muted); }
+.pm-chip{ padding:3px 9px; border-radius:20px; font-weight:800; font-size:10.5px; background:var(--slate-50,#f0eeec); color:var(--slate,#5b5551); }
+.pm-chip.ok{ background:var(--green-50,#e9f8f1); color:var(--green,#0e8f5c); }
+.pm-chip.part{ background:var(--amber-50,#fbf3e1); color:var(--amber,#b7871a); }

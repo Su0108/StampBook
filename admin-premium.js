@@ -37,7 +37,7 @@
     var q = document.createElement('div'); q.id = 'adm-quick';
     var items = [
       ['Push','broadcast','#c0392b','#9c2c1f', function(){ goTab('broadcast','admin-push-title'); }],
-      ['Email','broadcast','#2a5fa5','#1d4578', function(){ goTab('broadcast','admin-broadcast-subject'); }],
+      ['Email','broadcast','#2a5fa5','#1d4578', function(){ goTab('broadcast','admin-broadcast-title'); }],
       ['Chats','chat','#0e8f5c','#0a6b45', function(){ var f=$('sbchat-fab'); if(f) f.click(); else goTab('tickets'); }],
       ['Tickets','tickets','#c1601b','#964812', function(){ goTab('tickets'); }],
       ['Users','users','#5b5551','#3e3a37', function(){ goTab('users','admin-search-input'); }],
