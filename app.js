@@ -2512,19 +2512,15 @@ async function buildInvoicePDF(invId){
     const cx = mL+18, cy = hy, r = 20;
     doc.setFillColor(255,255,255);
     if(tpl==='Minimal'||tpl==='Modern'){ doc.setDrawColor(230,222,216); doc.circle(cx, cy, r, 'FD'); } else doc.circle(cx, cy, r, 'F');
-    const squareLogo = await squareCropDataUrl(logoDataUrl, 200);
-    doc.saveGraphicsState();
-    doc.circle(cx, cy, r);
-    doc.clip();
-    doc.discardPath();
-    doc.addImage(squareLogo, 'PNG', cx-r, cy-r, r*2, r*2);
-    doc.restoreGraphicsState();
+    const circleLogo = await circleCropDataUrl(logoDataUrl, 400);
+    doc.addImage(circleLogo, 'PNG', cx-r, cy-r, r*2, r*2);
+    if(tpl==='Minimal'||tpl==='Modern'){ doc.setDrawColor(230,222,216); doc.circle(cx, cy, r, 'S'); }
   }catch(e){
     try{
       doc.setFillColor(255,255,255);
       doc.circle(mL+18, hy, 20, 'F');
-      const logoFormat = /^data:image\/(\w+)/.exec(logoDataUrl);
-      doc.addImage(logoDataUrl, (logoFormat ? logoFormat[1] : 'PNG').toUpperCase(), mL+3, hy-15, 30, 30);
+      const fbLogo = await circleCropDataUrl(LOGO_ICON_B64, 400);
+      doc.addImage(fbLogo, 'PNG', mL-2, hy-20, 40, 40);
     }catch(e2){}
   }
   const onBand = ['Classic','Bold','Luxe'].includes(tpl);
@@ -3929,6 +3925,33 @@ async function urlToDataUrl(url){
       reader.onerror = reject;
       reader.readAsDataURL(blob);
     });
+}
+async function circleCropDataUrl(src, size){
+  size = size || 400;
+  const img = await new Promise((resolve, reject)=>{
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => resolve(im);
+    im.onerror = reject;
+    im.src = src;
+  });
+  const side = Math.min(img.naturalWidth, img.naturalHeight);
+  const sx = (img.naturalWidth - side) / 2;
+  const sy = (img.naturalHeight - side) / 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, size, size);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(size/2, size/2, size/2, 0, Math.PI*2);
+  ctx.closePath();
+  ctx.clip();
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, size, size);
+  ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+  ctx.restore();
+  return canvas.toDataURL('image/png');
 }
 async function squareCropDataUrl(src, size){
   size = size || 256;
