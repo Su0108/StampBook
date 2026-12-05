@@ -1,0 +1,121 @@
+/* StampBook Admin — Premium layer (loads after admin-modern.css). Scoped to admin screens only. */
+#screen-admin, #screen-admin-user-detail, #screen-admin-notices{
+  --pm-glow:0 18px 40px -22px rgba(192,57,43,.55);
+  --pm-ring:0 0 0 3px rgba(192,57,43,.14);
+  --pm-glass:rgba(255,255,255,.72);
+}
+body.dark-mode #screen-admin, body.dark-mode #screen-admin-user-detail, body.dark-mode #screen-admin-notices{
+  --pm-glass:rgba(30,26,25,.72);
+}
+@keyframes pmUp{ from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
+@keyframes pmPulse{ 0%{box-shadow:0 0 0 0 rgba(14,143,92,.55)} 70%{box-shadow:0 0 0 7px rgba(14,143,92,0)} 100%{box-shadow:0 0 0 0 rgba(14,143,92,0)} }
+@keyframes pmShine{ from{transform:translateX(-120%)} to{transform:translateX(220%)} }
+
+/* ---------- Hero / greeting ---------- */
+#adm-hero{
+  margin:4px 20px 14px; padding:18px 18px 16px; border-radius:22px; position:relative; overflow:hidden;
+  color:#fff; background:linear-gradient(135deg,#2a2220 0%,#4a2a24 55%,var(--red) 130%);
+  box-shadow:var(--pm-glow); animation:pmUp .5s both;
+}
+#adm-hero::after{ content:""; position:absolute; right:-40px; top:-40px; width:160px; height:160px; border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%); }
+#adm-hero .hi{ font-size:12px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; opacity:.78; display:flex; align-items:center; gap:7px; }
+#adm-hero .live{ width:8px; height:8px; border-radius:50%; background:#2fd38b; animation:pmPulse 1.8s infinite; }
+#adm-hero .nm{ font-size:24px; font-weight:800; letter-spacing:-.5px; margin-top:6px; }
+#adm-hero .dt{ font-size:12px; opacity:.7; margin-top:2px; }
+
+/* ---------- Quick actions ---------- */
+#adm-quick{ display:flex; gap:10px; overflow-x:auto; padding:2px 20px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+#adm-quick::-webkit-scrollbar{ display:none; }
+#adm-quick .pmqa{
+  flex:0 0 auto; min-width:78px; padding:12px 10px 10px; border-radius:18px; text-align:center; cursor:pointer;
+  background:var(--card); border:1px solid var(--line); box-shadow:var(--adm-shadow);
+  transition:transform .12s, box-shadow .2s; animation:pmUp .5s both;
+}
+#adm-quick .pmqa:active{ transform:scale(.95); }
+#adm-quick .pmqa i{ display:grid; place-items:center; width:40px; height:40px; margin:0 auto 7px; border-radius:14px; color:#fff;
+  background:linear-gradient(135deg,var(--c1,#c0392b),var(--c2,#9c2c1f)); box-shadow:0 10px 18px -10px var(--c1,#c0392b); }
+#adm-quick .pmqa svg{ width:20px; height:20px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#adm-quick .pmqa span{ display:block; font-size:11.5px; font-weight:700; }
+
+/* ---------- KPI cards ---------- */
+#screen-admin .stat{ transition:transform .15s, box-shadow .2s; animation:pmUp .5s both; border:1px solid var(--line); }
+#screen-admin .stat:active{ transform:scale(.985); }
+#screen-admin .stat:has(#admin-revenue){ position:relative; }
+#screen-admin .stat:has(#admin-revenue)::after{
+  content:""; position:absolute; inset:0; width:40%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent); animation:pmShine 4.5s infinite 1s; pointer-events:none;
+}
+#screen-admin .stat:nth-child(2){animation-delay:.04s} #screen-admin .stat:nth-child(3){animation-delay:.08s}
+#screen-admin .stat:nth-child(4){animation-delay:.12s} #screen-admin .stat:nth-child(5){animation-delay:.16s}
+#screen-admin .stat:nth-child(6){animation-delay:.20s} #screen-admin .stat:nth-child(7){animation-delay:.24s}
+
+/* ---------- Section headings with collapse ---------- */
+#screen-admin .section-head h2{ cursor:default; }
+#screen-admin .section-head.pm-fold h2{ cursor:pointer; width:100%; justify-content:flex-start; }
+#screen-admin .section-head.pm-fold h2::after{
+  content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted);
+  transform:rotate(45deg); transition:transform .2s; margin-right:4px;
+}
+#screen-admin .section-head.pm-fold.shut h2::after{ transform:rotate(-45deg); }
+.pm-hidden{ display:none !important; }
+
+/* ---------- Tab bar ---------- */
+#screen-admin #admin-main-tabs{
+  background:var(--pm-glass); overflow-x:auto; scrollbar-width:none; flex-wrap:nowrap; -webkit-overflow-scrolling:touch;
+  box-shadow:0 12px 24px -22px rgba(0,0,0,.5);
+}
+#screen-admin #admin-main-tabs::-webkit-scrollbar{ display:none; }
+#screen-admin #admin-main-tabs .chip{
+  display:inline-flex; align-items:center; gap:7px; flex:0 0 auto; white-space:nowrap; padding:9px 14px 9px 12px;
+}
+#screen-admin #admin-main-tabs .chip svg{ width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+#screen-admin #admin-main-tabs .chip .bd{
+  min-width:19px; height:19px; padding:0 6px; border-radius:10px; font-size:10.5px; font-weight:800; display:inline-grid; place-items:center;
+  background:var(--red-50); color:var(--red);
+}
+#screen-admin #admin-main-tabs .chip.active .bd{ background:rgba(255,255,255,.25); color:#fff; }
+#screen-admin #admin-main-tabs .chip.active{ background:linear-gradient(135deg,var(--red),var(--red-dark)); }
+
+/* ---------- Per-tab filter ---------- */
+.pm-filter{ position:relative; margin:14px 20px 4px; }
+.pm-filter input{
+  width:100%; box-sizing:border-box; padding:12px 14px 12px 40px; border-radius:14px; border:1px solid var(--line);
+  background:var(--card); font:inherit; font-size:13.5px; color:var(--ink); box-shadow:var(--adm-shadow);
+}
+.pm-filter input:focus{ outline:none; border-color:var(--red); box-shadow:var(--pm-ring); }
+.pm-filter svg{ position:absolute; left:13px; top:50%; width:17px; height:17px; transform:translateY(-50%); stroke:var(--muted); fill:none; stroke-width:2; stroke-linecap:round; }
+.pm-none{ text-align:center; color:var(--muted); font-size:13px; padding:18px 0; }
+
+/* ---------- Cards & lists ---------- */
+#screen-admin .card, #screen-admin-user-detail .card, #screen-admin-notices .card{ border:1px solid var(--line); animation:pmUp .4s both; }
+#screen-admin .listitem, #screen-admin .admin-userrow{
+  border:1px solid var(--line); border-radius:18px; box-shadow:var(--adm-shadow); animation:pmUp .4s both; transition:transform .12s;
+}
+#screen-admin .admin-userrow .name{ font-weight:800; }
+#screen-admin .admin-userrow::before{
+  content:""; display:block; height:3px; margin:-1px -1px 12px; border-radius:18px 18px 0 0;
+  background:linear-gradient(90deg,var(--red),transparent);
+}
+#screen-admin .pill{ font-weight:800; letter-spacing:.3px; }
+
+/* ---------- Form controls ---------- */
+#screen-admin .field input, #screen-admin .field textarea, #screen-admin .field select,
+#screen-admin-user-detail .field input, #screen-admin-user-detail .field textarea, #screen-admin-user-detail .field select{
+  border-radius:14px; transition:border-color .15s, box-shadow .15s;
+}
+#screen-admin .field input:focus, #screen-admin .field textarea:focus, #screen-admin .field select:focus{
+  outline:none; border-color:var(--red); box-shadow:var(--pm-ring);
+}
+#screen-admin .field label{ font-size:11px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); }
+#screen-admin .btn:not(.line){
+  border-radius:16px; background:linear-gradient(135deg,var(--red),var(--red-dark)); box-shadow:0 14px 24px -14px var(--red);
+  transition:transform .12s, box-shadow .2s;
+}
+#screen-admin .btn:not(.line):active{ transform:scale(.97); }
+#screen-admin .btn-ghost{ border-radius:12px; font-weight:700; }
+#screen-admin .empty{ border:1.5px dashed var(--line); border-radius:20px; background:linear-gradient(180deg,var(--card),transparent); }
+
+/* floating Chats button */
+#sbchat-fab{ box-shadow:0 16px 30px -12px rgba(192,57,43,.7) !important; background:linear-gradient(135deg,var(--red),var(--red-dark)) !important; }
+@media (prefers-reduced-motion:reduce){ #screen-admin *{ animation:none !important; } }
