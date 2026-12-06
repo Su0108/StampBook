@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Free QR Code Generator: UPI, Link, WhatsApp and Wi-Fi QR Codes | StampBook</title>
+<meta name="description" content="Make a free QR code online. Create a UPI payment QR, a website link QR, a WhatsApp chat QR or a Wi-Fi QR, then download it as a PNG. Generated in your browser, nothing is uploaded." />
+<link rel="canonical" href="https://stampbook.shop/qr-code-generator.html" />
+<meta property="og:title" content="Free QR Code Generator: UPI, Link, WhatsApp and Wi-Fi" />
+<meta property="og:description" content="Make a free QR code online. Create a UPI payment QR, a website link QR, a WhatsApp chat QR or a Wi-Fi QR, then download it as a PNG. Generated in your browser, nothing is uploaded." />
+<meta property="og:image" content="https://res.cloudinary.com/xszjfxug/image/upload/v1790123617/stampbook_logos/bipsoao9gw4nl9zxc2ve.png" />
+<meta property="og:url" content="https://stampbook.shop/qr-code-generator.html" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="https://res.cloudinary.com/xszjfxug/image/upload/v1790123617/stampbook_logos/bipsoao9gw4nl9zxc2ve.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5534015246644026" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"StampBook QR Code Generator","url":"https://stampbook.shop/qr-code-generator.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@type":"Organization","name":"Mandal Industries","url":"https://stampbook.shop/"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I make a UPI QR code for my shop?","acceptedAnswer":{"@type":"Answer","text":"Enter your UPI ID and the name customers should see, leave the amount empty for a reusable QR code, then download the PNG and print it. Any UPI app can scan it."}},{"@type":"Question","name":"Can I put a fixed amount in the UPI QR code?","acceptedAnswer":{"@type":"Answer","text":"Yes. Add the amount and an optional note. The customer's UPI app opens with the amount filled in. A QR code with a fixed amount works only for that amount, so use a blank amount for a reusable shop QR code."}},{"@type":"Question","name":"Is my information uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The QR code is generated inside your browser. The details you type are not sent to a server."}},{"@type":"Question","name":"Which size should I download for printing?","acceptedAnswer":{"@type":"Answer","text":"Download the 1024 px PNG for printing. Keep the printed code at least 2 to 3 cm wide and test-scan it before you print many copies."}}]}]}</script>
+<style>
+.calc{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 40px -26px rgba(150,35,22,.35)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:18px}
+.seg button{border:0;background:transparent;font:inherit;font-weight:700;padding:11px 8px;border-radius:10px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--red);color:#fff;box-shadow:0 8px 16px -10px var(--red)}
+.calc label.l{display:block;font-size:12px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin:14px 0 7px}
+.amt{display:flex;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:0 14px}
+.amt span{font-weight:800;color:var(--muted);font-size:20px;margin-right:8px}
+.amt input{flex:1;border:0;background:transparent;font:inherit;font-size:24px;font-weight:800;padding:13px 0;outline:none;min-width:0;color:var(--ink)}
+.amt:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(192,57,43,.14)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:14px;padding:9px 15px;border-radius:99px;cursor:pointer;color:var(--ink)}
+.chips button.on{background:var(--red-50);border-color:var(--red);color:var(--red)}
+.chips button.old{opacity:.65;font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.calc select,.calc input.custom{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.res{margin-top:20px;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.res .big{background:linear-gradient(135deg,#d24a37,#8c2418);color:#fff;padding:18px 20px}
+.res .big small{display:block;opacity:.85;font-weight:700;letter-spacing:.6px;text-transform:uppercase;font-size:11.5px}
+.res .big b{display:block;font-size:34px;letter-spacing:-.8px;margin-top:4px}
+.res table{width:100%;border-collapse:collapse}
+.res td{padding:11px 20px;border-top:1px solid var(--line);font-size:15.5px}
+.res td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.res tr.sub td{color:var(--muted);font-size:14.5px}
+.copy{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.copy button{border:1px solid #F1CFC8;background:#fff;color:var(--red);font:inherit;font-weight:700;padding:10px 16px;border-radius:12px;cursor:pointer}
+.toc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:22px 0}
+.toc a{display:inline-block;margin:3px 12px 3px 0;font-weight:600;font-size:15px}
+.page p,.page li{font-size:17px}
+.page table.t{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}
+.page table.t th,.page table.t td{border:1px solid var(--line);padding:9px 11px;text-align:left;background:#fff;vertical-align:top}
+.page table.t th{background:var(--red-50)}
+.formula{background:#fff;border:1px dashed #E7BDB4;border-radius:12px;padding:12px 16px;font-weight:700;margin:12px 0}
+@media(max-width:560px){.row2{grid-template-columns:1fr}.res .big b{font-size:28px}}
+</style>
+<style>
+.qr-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.qr-wrap>*{min-width:0}
+.tabs2{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px;-webkit-overflow-scrolling:touch}
+.tabs2 button{flex:0 0 auto;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:14px;padding:9px 15px;border-radius:99px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.tabs2 button.on{background:var(--red);border-color:var(--red);color:#fff}
+.fld input,.fld select,.fld textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(192,57,43,.14)}
+.fld textarea{min-height:90px;resize:vertical}
+.hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+.err{font-size:13px;color:#b3261e;font-weight:700;margin-top:6px;min-height:18px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts .colors{display:flex;gap:10px}
+.opts input[type=color]{padding:3px;height:46px;width:100%}
+.qr-out{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;text-align:center;box-shadow:0 18px 40px -26px rgba(150,35,22,.35)}
+.qr-box{display:grid;place-items:center;min-height:260px;background:repeating-conic-gradient(#f4efeb 0 25%,#fff 0 50%) 50%/18px 18px;border-radius:16px;padding:18px}
+.qr-box canvas,.qr-box img{max-width:100%;height:auto;border-radius:6px;background:#fff;box-shadow:0 10px 24px -14px rgba(0,0,0,.4)}
+.qr-box .ph{color:var(--muted);font-weight:600;font-size:15px}
+.dl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.dl button{border:0;background:var(--red);color:#fff;font:inherit;font-weight:700;padding:12px 20px;border-radius:12px;cursor:pointer}
+.dl button.g{background:#fff;color:var(--red);border:1px solid #F1CFC8}
+.dl button:disabled{opacity:.45;cursor:not-allowed}
+.page code{word-break:break-all;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:14px}.pay-lbl{margin-top:12px;font-weight:800;font-size:15px}
+@media(min-width:820px){.qr-wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="./"><img src="https://res.cloudinary.com/xszjfxug/image/upload/v1790123617/stampbook_logos/bipsoao9gw4nl9zxc2ve.png" alt="StampBook logo">StampBook</a>
+<nav class="main"><a href="./">Home</a><a href="features.html">Features</a><a href="gst-calculator.html">GST Calculator</a><a href="qr-code-generator.html">QR Code Generator</a><a href="blog/">Blog</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="contact.html">Contact</a><a class="btn" href="app.html">Open App</a></nav>
+</div></header>
+
+<div class="narrow page" style="max-width:980px">
+<div class="crumbs"><a href="./">Home</a> / Tools / QR Code Generator</div>
+<h1 style="font-size:clamp(28px,4.8vw,40px);line-height:1.15;letter-spacing:-.5px;margin:12px 0 10px">Free QR Code Generator</h1>
+<p style="color:var(--muted);margin-top:0;max-width:720px">Make a UPI payment QR for your shop, a link QR, a WhatsApp chat QR or a Wi-Fi QR. Download it as a PNG and print or share it. Everything is generated in your browser, so what you type is never uploaded.</p>
+
+<div class="qr-wrap">
+ <div class="calc">
+  <div class="tabs2" id="tabs">
+   <button type="button" data-t="upi" class="on">UPI payment</button>
+   <button type="button" data-t="url">Website link</button>
+   <button type="button" data-t="wa">WhatsApp</button>
+   <button type="button" data-t="wifi">Wi-Fi</button>
+   <button type="button" data-t="text">Plain text</button>
+  </div>
+
+  <div class="pane" id="p-upi">
+   <div class="fld"><label class="l" for="u-id">UPI ID</label><input id="u-id" placeholder="yourshop@bank" autocapitalize="off" autocomplete="off" spellcheck="false"><div class="hint">The ID customers pay to, for example name@okhdfcbank.</div></div>
+   <div class="fld"><label class="l" for="u-name">Name shown to the payer</label><input id="u-name" placeholder="Your shop or business name" maxlength="60"></div>
+   <div class="row2">
+    <div class="fld"><label class="l" for="u-amt">Amount (optional)</label><input id="u-amt" inputmode="decimal" placeholder="Leave empty for any amount"></div>
+    <div class="fld"><label class="l" for="u-note">Note (optional)</label><input id="u-note" placeholder="e.g. Invoice 1001" maxlength="50"></div>
+   </div>
+   <div class="hint">Leave the amount empty to make one reusable QR code for your counter.</div>
+  </div>
+
+  <div class="pane" id="p-url" hidden>
+   <div class="fld"><label class="l" for="w-url">Website address</label><input id="w-url" inputmode="url" placeholder="https://example.com" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+  </div>
+
+  <div class="pane" id="p-wa" hidden>
+   <div class="fld"><label class="l" for="a-ph">WhatsApp number with country code</label><input id="a-ph" inputmode="tel" placeholder="919876543210"><div class="hint">Digits only, for example 91 then your 10-digit number.</div></div>
+   <div class="fld"><label class="l" for="a-msg">Pre-filled message (optional)</label><textarea id="a-msg" placeholder="Hi, I would like to place an order"></textarea></div>
+  </div>
+
+  <div class="pane" id="p-wifi" hidden>
+   <div class="fld"><label class="l" for="f-ssid">Network name (SSID)</label><input id="f-ssid" autocomplete="off"></div>
+   <div class="row2">
+    <div class="fld"><label class="l" for="f-pw">Password</label><input id="f-pw" autocomplete="off"></div>
+    <div class="fld"><label class="l" for="f-sec">Security</label><select id="f-sec"><option value="WPA">WPA/WPA2/WPA3</option><option value="WEP">WEP</option><option value="nopass">No password</option></select></div>
+   </div>
+  </div>
+
+  <div class="pane" id="p-text" hidden>
+   <div class="fld"><label class="l" for="t-txt">Text</label><textarea id="t-txt" placeholder="Type any text, address or message"></textarea></div>
+  </div>
+
+  <div class="err" id="err"></div>
+
+  <label class="l" style="margin-top:16px">Style</label>
+  <div class="opts">
+   <div class="fld"><label class="l" for="o-size">Download size</label><select id="o-size"><option value="256">256 px (screen)</option><option value="512" selected>512 px</option><option value="1024">1024 px (print)</option></select></div>
+   <div class="fld"><label class="l" for="o-ec">Error correction</label><select id="o-ec"><option value="L">Low (smallest)</option><option value="M" selected>Medium</option><option value="Q">Quartile</option><option value="H">High (most robust)</option></select></div>
+   <div class="fld"><label class="l" for="o-fg">QR colour</label><input type="color" id="o-fg" value="#000000"></div>
+   <div class="fld"><label class="l" for="o-bg">Background</label><input type="color" id="o-bg" value="#ffffff"></div>
+  </div>
+  <div class="hint">Keep strong contrast: a dark QR colour on a light background scans best.</div>
+ </div>
+
+ <div class="qr-out">
+  <div class="qr-box" id="qr-box"><span class="ph">Your QR code appears here</span></div>
+  <div class="pay-lbl" id="cap"></div>
+  <div class="dl"><button type="button" id="dl" disabled>Download PNG</button><button type="button" class="g" id="cp" disabled>Copy details</button></div>
+  <p style="font-size:12.5px;color:var(--muted);margin:14px 0 0">Always test-scan the code with your phone before printing.</p>
+ </div>
+</div>
+
+<div class="toc"><strong>On this page:</strong><br><a href="#upi">UPI QR codes</a><a href="#tips">Printing tips</a><a href="#types">Other QR types</a><a href="#safe">Staying safe</a><a href="#faq">FAQ</a></div>
+
+<h2 id="upi">How a UPI QR code works</h2>
+<p>A UPI QR code is a small picture that contains a text link in the standard UPI format. When a customer scans it, their payment app reads the link and opens a payment screen with your UPI ID and name already filled in. If you included an amount, that is filled in too. The customer enters their PIN and the money goes straight to your bank account. The QR code itself does not hold any money or any secret, only the details needed to pay you.</p>
+<p>The link looks like this: <code>upi://pay?pa=yourshop@bank&amp;pn=Your%20Shop&amp;am=500&amp;cu=INR&amp;tn=Invoice%201001</code>. The parts are your UPI ID (<code>pa</code>), your name (<code>pn</code>), the amount (<code>am</code>), the currency (<code>cu</code>) and a note (<code>tn</code>).</p>
+<h3>Reusable QR code or fixed amount?</h3>
+<table class="t">
+<tr><th>Type</th><th>Best for</th><th>Things to know</th></tr>
+<tr><td>No amount</td><td>A shop counter, a stall, a tip jar, a standee</td><td>The customer types the amount. One printed code works for every sale.</td></tr>
+<tr><td>Fixed amount</td><td>A single invoice, a fee, a subscription price</td><td>The amount is filled in, so there is less chance of a wrong payment. It only suits that one amount.</td></tr>
+</table>
+<div class="note">With a plain UPI QR you do not get an automatic payment confirmation inside an invoicing system. You see the credit in your bank or UPI app. Some UPI apps may also limit or flag certain personal-ID payments for business use, so use the UPI ID that your bank or app gives for business collections if you have one.</div>
+
+<h2 id="tips">Tips for printing a QR code that scans every time</h2>
+<ul>
+<li><strong>Size:</strong> print it at least 2 to 3 cm wide. For a counter or a wall, 8 to 10 cm is comfortable.</li>
+<li><strong>Contrast:</strong> use a dark code on a light background. Inverted codes (light on dark) fail on many scanners.</li>
+<li><strong>Quiet zone:</strong> leave a clear white border around the code, about the width of four small squares.</li>
+<li><strong>Resolution:</strong> download the 1024 px PNG for printing and do not stretch a small image larger.</li>
+<li><strong>Placement:</strong> keep it flat, at eye level and away from glare, and protect it from scratches with a clear sleeve.</li>
+<li><strong>Test it:</strong> scan the printed copy with two different phones and apps before you make many copies.</li>
+<li><strong>Error correction:</strong> higher levels survive smudges and small damage but make the code denser. Medium is a good default; use High if the code will sit outdoors.</li>
+</ul>
+
+<h2 id="types">Other QR types you can make here</h2>
+<h3>Website link</h3>
+<p>Point customers to your website, menu, Google review page or online catalogue. Use the full address starting with https://, and shorten very long links with a short, readable address when you can, because shorter links make simpler and easier-to-scan codes.</p>
+<h3>WhatsApp chat</h3>
+<p>This opens a chat with your number, with an optional message already typed, using a wa.me link. It is useful for orders, enquiries and support. Use your number with the country code and no plus sign, spaces or dashes, for example 919876543210.</p>
+<h3>Wi-Fi</h3>
+<p>Guests scan the code and join your network without typing the password. The code stores the network name, the password and the security type, so only print it where you are happy for the people there to have that access.</p>
+<h3>Plain text</h3>
+<p>Any short text, such as an address, a coupon code or a serial number.</p>
+
+<h2 id="safe">Staying safe with QR codes</h2>
+<p>Scanning a QR code to pay needs you to enter your PIN only when you are sending money. You never need to enter a PIN to receive money. If anyone asks you to scan a code and enter your PIN to receive a refund or a prize, it is a scam. Business owners should also check that nobody has stuck a different QR code over theirs, and should check the name shown by the payer's app against their own.</p>
+<p>This tool runs inside your browser. The text and numbers you enter are used to draw the code on your own device and are not sent to us.</p>
+
+<div class="card" style="margin-top:26px"><h3>Add a QR code to every invoice</h3><p>StampBook adds a UPI QR with the exact amount to your invoices, lets clients pay from a link and shows what is paid and what is due. <a href="app.html">Open StampBook</a>. See also our guide on <a href="blog/get-paid-faster-with-upi.html">how to get paid faster with UPI</a> and the <a href="gst-calculator.html">free GST calculator</a>.</p></div>
+
+<h2 id="faq" style="margin-top:34px">Frequently asked questions</h2>
+<details class="faq"><summary>Is this QR code generator free?</summary><p>Yes. There is no sign-up, no watermark and no limit on how many codes you make.</p></details>
+<details class="faq"><summary>Will the QR code expire?</summary><p>No. The code simply contains your text or link, so it keeps working as long as the information in it stays valid. A website QR code stops working if the website address changes.</p></details>
+<details class="faq"><summary>Can I use a personal UPI ID?</summary><p>You can create a code with any valid UPI ID. For a business with many customers, a business or merchant UPI ID from your bank is usually better, and some apps may limit personal IDs used for business collections.</p></details>
+<details class="faq"><summary>Why does my QR code not scan?</summary><p>The most common causes are low contrast, a very small print size, a missing white border, or a code that holds too much text. Make the colours darker, print larger and shorten the content.</p></details>
+<details class="faq"><summary>Are my details stored?</summary><p>No. The code is generated in your browser and nothing you type is uploaded to our servers.</p></details>
+<details class="faq"><summary>Is this an official UPI or NPCI tool?</summary><p>No. It is an independent convenience tool by StampBook. Always verify payments in your own bank or UPI app.</p></details>
+
+<p style="font-size:14px;color:var(--muted);margin-top:22px">Written by the StampBook team (Mandal Industries). Last reviewed December 2026.</p>
+</div>
+
+<footer class="site"><div class="wrap">
+<div class="cols">
+<div><h4>StampBook</h4><p>Simple billing and invoicing for Indian freelancers, shops and small businesses. Operated by Mandal Industries.</p></div>
+<div><h4>Product</h4><ul><li><a href="features.html">Features</a></li><li><a href="app.html">Open the app</a></li><li><a href="faq.html">FAQ</a></li></ul></div>
+<div><h4>Learn</h4><ul><li><a href="gst-calculator.html">GST calculator</a></li><li><a href="qr-code-generator.html">QR code generator</a></li><li><a href="blog/">Invoicing guides</a></li><li><a href="blog/gst-invoice-format-india.html">GST invoice format</a></li><li><a href="blog/invoice-payment-terms-explained.html">Payment terms</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Conditions</a></li><li><a href="refund.html">Refund Policy</a></li><li><a href="disclaimer.html">Disclaimer</a></li></ul></div>
+</div>
+<p style="margin-top:22px;font-size:13px;opacity:.8">&copy; 2026 Mandal Industries (StampBook). All rights reserved.</p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var tab='upi', payload='', capText='';
+  function show(t){ tab=t; ['upi','url','wa','wifi','text'].forEach(function(k){ $('p-'+k).hidden = k!==t; });
+    Array.prototype.forEach.call($('tabs').children,function(b){ b.classList.toggle('on', b.getAttribute('data-t')===t); }); render(); }
+  function wifiEsc(s){ return String(s).replace(/([\\;,:"])/g,'\\$1'); }
+  function build(){
+    var e=$('err'); e.textContent=''; capText='';
+    if(tab==='upi'){
+      var id=$('u-id').value.trim(), nm=$('u-name').value.trim(), am=$('u-amt').value.trim(), nt=$('u-note').value.trim();
+      if(!id) return '';
+      if(!/^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$/.test(id)){ e.textContent='Enter a valid UPI ID, like name@bank.'; return ''; }
+      if(am){ var n=parseFloat(am); if(!(n>0) || !/^\d+(\.\d{1,2})?$/.test(am)){ e.textContent='Enter the amount as a number, like 500 or 499.50.'; return ''; } }
+      var u='upi://pay?pa='+encodeURIComponent(id).replace('%40','@');
+      if(nm) u+='&pn='+encodeURIComponent(nm);
+      if(am) u+='&am='+encodeURIComponent(am);
+      u+='&cu=INR'; if(nt) u+='&tn='+encodeURIComponent(nt);
+      capText = (nm?nm+' \u00b7 ':'')+id+(am?' \u00b7 \u20B9'+am:'');
+      return u;
+    }
+    if(tab==='url'){
+      var v=$('w-url').value.trim(); if(!v) return '';
+      if(!/^[a-z][a-z0-9+.\-]*:/i.test(v)) v='https://'+v;
+      if(!/^https?:\/\/[^\s.]+\.[^\s]{2,}$/i.test(v)){ e.textContent='Enter a valid website address.'; return ''; }
+      capText=v; return v;
+    }
+    if(tab==='wa'){
+      var p=$('a-ph').value.replace(/[^0-9]/g,''); if(!p) return '';
+      if(p.length<8||p.length>15){ e.textContent='Enter the number with country code, digits only.'; return ''; }
+      var m=$('a-msg').value.trim(); capText='WhatsApp +'+p;
+      return 'https://wa.me/'+p+(m?'?text='+encodeURIComponent(m):'');
+    }
+    if(tab==='wifi'){
+      var s=$('f-ssid').value; if(!s) return '';
+      var sec=$('f-sec').value, pw=$('f-pw').value;
+      capText='Wi-Fi: '+s;
+      return 'WIFI:T:'+sec+';S:'+wifiEsc(s)+';'+(sec==='nopass'?'':'P:'+wifiEsc(pw)+';')+';';
+    }
+    var t=$('t-txt').value; if(!t.trim()) return ''; capText=t.length>40?t.slice(0,40)+'\u2026':t; return t;
+  }
+  var tmr;
+  function render(){
+    clearTimeout(tmr); tmr=setTimeout(draw,120);
+  }
+  function draw(){
+    payload=build(); var box=$('qr-box');
+    $('cap').textContent=''; $('dl').disabled=true; $('cp').disabled=true;
+    if(!payload){ box.innerHTML='<span class="ph">Your QR code appears here</span>'; return; }
+    if(typeof QRCode==='undefined'){ box.innerHTML='<span class="ph">The QR library could not load. Check your internet connection and refresh.</span>'; return; }
+    if(payload.length>1800){ $('err').textContent='That is too long for a QR code. Please shorten it.'; box.innerHTML='<span class="ph">Too much text</span>'; return; }
+    box.innerHTML='';
+    var size=parseInt($('o-size').value,10), ec={L:QRCode.CorrectLevel.L,M:QRCode.CorrectLevel.M,Q:QRCode.CorrectLevel.Q,H:QRCode.CorrectLevel.H}[$('o-ec').value];
+    try{
+      new QRCode(box,{text:payload,width:size,height:size,colorDark:$('o-fg').value,colorLight:$('o-bg').value,correctLevel:ec});
+    }catch(x){ $('err').textContent='This is too much data for the chosen error-correction level. Try Low or shorten the text.'; box.innerHTML='<span class="ph">Could not draw</span>'; return; }
+    var c=box.querySelector('canvas'), im=box.querySelector('img');
+    if(c){ c.style.width='100%'; c.style.maxWidth='300px'; c.style.height='auto'; }
+    if(im){ im.style.width='100%'; im.style.maxWidth='300px'; im.style.height='auto'; }
+    $('cap').textContent=capText; $('dl').disabled=false; $('cp').disabled=false;
+  }
+  function dataUrl(){ var box=$('qr-box'), c=box.querySelector('canvas'); if(c) return c.toDataURL('image/png'); var im=box.querySelector('img'); return im?im.src:''; }
+  $('dl').onclick=function(){ var u=dataUrl(); if(!u) return; var a=document.createElement('a'); a.href=u; a.download='qr-'+tab+'-'+$('o-size').value+'px.png'; document.body.appendChild(a); a.click(); a.remove(); };
+  $('cp').onclick=function(){ var done=function(){ $('cp').textContent='Copied'; setTimeout(function(){$('cp').textContent='Copy details'},1500); }; try{ navigator.clipboard.writeText(payload).then(done,done); }catch(e){ done(); } };
+  $('tabs').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) show(b.getAttribute('data-t')); });
+  ['u-id','u-name','u-amt','u-note','w-url','a-ph','a-msg','f-ssid','f-pw','t-txt','o-fg','o-bg'].forEach(function(i){ $(i).addEventListener('input',render); });
+  ['f-sec','o-size','o-ec'].forEach(function(i){ $(i).addEventListener('change',render); });
+  window.addEventListener('load',render);
+})();
+</script>
+</body>
+</html>
