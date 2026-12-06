@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GST Calculator India: Add or Remove GST (CGST, SGST, IGST) | StampBook</title>
+<meta name="description" content="Free GST calculator for India. Add GST to a price or remove GST from a GST-inclusive amount, with CGST, SGST and IGST split. Updated for the 5%, 18% and 40% GST structure." />
+<link rel="canonical" href="https://stampbook.shop/gst-calculator.html" />
+<meta property="og:title" content="GST Calculator India: Add or Remove GST (CGST, SGST, IGST)" />
+<meta property="og:description" content="Free GST calculator with CGST, SGST and IGST split, plus a plain-language guide to GST rates, formulas and worked examples." />
+<meta property="og:image" content="https://res.cloudinary.com/xszjfxug/image/upload/v1790123617/stampbook_logos/bipsoao9gw4nl9zxc2ve.png" />
+<meta property="og:url" content="https://stampbook.shop/gst-calculator.html" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="https://res.cloudinary.com/xszjfxug/image/upload/v1790123617/stampbook_logos/bipsoao9gw4nl9zxc2ve.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5534015246644026" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"StampBook GST Calculator","url":"https://stampbook.shop/gst-calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@type":"Organization","name":"Mandal Industries","url":"https://stampbook.shop/"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate GST on a price?","acceptedAnswer":{"@type":"Answer","text":"Multiply the price by the GST rate and divide by 100 to get the GST amount, then add it to the price. For example, 10,000 at 18% GST is 1,800 of GST, so the total is 11,800."}},{"@type":"Question","name":"How do I remove GST from a GST-inclusive amount?","acceptedAnswer":{"@type":"Answer","text":"Divide the inclusive amount by (100 + rate) and multiply by 100 to get the price before GST. For example, 11,800 including 18% GST is 11,800 x 100 / 118 = 10,000."}},{"@type":"Question","name":"What is the difference between CGST, SGST and IGST?","acceptedAnswer":{"@type":"Answer","text":"For a sale within one state, GST is split equally into CGST for the Centre and SGST for the state. For a sale between two states, the full GST is charged as IGST."}},{"@type":"Question","name":"What are the GST rates in India now?","acceptedAnswer":{"@type":"Answer","text":"Since 22 September 2025 most goods and services fall under 5% and 18%, with 40% for sin and luxury goods, 0% for exempt items and a few special rates such as 3% on gold. Always confirm the rate for your product or service on the official GST notifications."}}]}]}</script>
+<style>
+.calc{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 40px -26px rgba(150,35,22,.35)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:18px}
+.seg button{border:0;background:transparent;font:inherit;font-weight:700;padding:11px 8px;border-radius:10px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--red);color:#fff;box-shadow:0 8px 16px -10px var(--red)}
+.calc label.l{display:block;font-size:12px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin:14px 0 7px}
+.amt{display:flex;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:0 14px}
+.amt span{font-weight:800;color:var(--muted);font-size:20px;margin-right:8px}
+.amt input{flex:1;border:0;background:transparent;font:inherit;font-size:24px;font-weight:800;padding:13px 0;outline:none;min-width:0;color:var(--ink)}
+.amt:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(192,57,43,.14)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:14px;padding:9px 15px;border-radius:99px;cursor:pointer;color:var(--ink)}
+.chips button.on{background:var(--red-50);border-color:var(--red);color:var(--red)}
+.chips button.old{opacity:.65;font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.calc select,.calc input.custom{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.res{margin-top:20px;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.res .big{background:linear-gradient(135deg,#d24a37,#8c2418);color:#fff;padding:18px 20px}
+.res .big small{display:block;opacity:.85;font-weight:700;letter-spacing:.6px;text-transform:uppercase;font-size:11.5px}
+.res .big b{display:block;font-size:34px;letter-spacing:-.8px;margin-top:4px}
+.res table{width:100%;border-collapse:collapse}
+.res td{padding:11px 20px;border-top:1px solid var(--line);font-size:15.5px}
+.res td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.res tr.sub td{color:var(--muted);font-size:14.5px}
+.copy{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.copy button{border:1px solid #F1CFC8;background:#fff;color:var(--red);font:inherit;font-weight:700;padding:10px 16px;border-radius:12px;cursor:pointer}
+.toc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:22px 0}
+.toc a{display:inline-block;margin:3px 12px 3px 0;font-weight:600;font-size:15px}
+.page p,.page li{font-size:17px}
+.page table.t{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}
+.page table.t th,.page table.t td{border:1px solid var(--line);padding:9px 11px;text-align:left;background:#fff;vertical-align:top}
+.page table.t th{background:var(--red-50)}
+.formula{background:#fff;border:1px dashed #E7BDB4;border-radius:12px;padding:12px 16px;font-weight:700;margin:12px 0}
+@media(max-width:560px){.row2{grid-template-columns:1fr}.res .big b{font-size:28px}}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="./"><img src="https://res.cloudinary.com/xszjfxug/image/upload/v1790123617/stampbook_logos/bipsoao9gw4nl9zxc2ve.png" alt="StampBook logo">StampBook</a>
+<nav class="main"><a href="./">Home</a><a href="features.html">Features</a><a href="gst-calculator.html">GST Calculator</a><a href="blog/">Blog</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="contact.html">Contact</a><a class="btn" href="app.html">Open App</a></nav>
+</div></header>
+
+<div class="narrow page">
+<div class="crumbs"><a href="./">Home</a> / Tools / GST Calculator</div>
+<h1 style="font-size:clamp(28px,4.8vw,40px);line-height:1.15;letter-spacing:-.5px;margin:12px 0 10px">GST Calculator for India</h1>
+<p style="color:var(--muted);margin-top:0">Add GST to a price or remove it from a GST-inclusive amount. See the CGST, SGST and IGST split instantly. Free, with nothing to sign up for.</p>
+
+<div class="calc" id="calc">
+  <div class="seg" role="tablist"><button id="m-add" class="on" type="button">Add GST</button><button id="m-rem" type="button">Remove GST</button></div>
+  <label class="l" for="amount" id="amt-label">Amount before GST</label>
+  <div class="amt"><span>&#8377;</span><input id="amount" inputmode="decimal" placeholder="10000" autocomplete="off"></div>
+  <label class="l">GST rate</label>
+  <div class="chips" id="rates">
+    <button type="button" data-r="5">5%</button>
+    <button type="button" data-r="18" class="on">18%</button>
+    <button type="button" data-r="40">40%</button>
+    <button type="button" data-r="3">3%</button>
+    <button type="button" data-r="0.25">0.25%</button>
+    <button type="button" data-r="0">0%</button>
+    <button type="button" data-r="12" class="old" title="Old rate, for invoices before 22 Sep 2025">12% (old)</button>
+    <button type="button" data-r="28" class="old" title="Old rate, for invoices before 22 Sep 2025">28% (old)</button>
+  </div>
+  <div class="row2">
+    <div><label class="l" for="custom">Or enter any rate (%)</label><input id="custom" class="custom" inputmode="decimal" placeholder="e.g. 18"></div>
+    <div><label class="l" for="sup">Type of supply</label>
+      <select id="sup"><option value="intra">Same state (CGST + SGST)</option><option value="inter">Different state (IGST)</option></select></div>
+  </div>
+  <div class="res" id="res" hidden>
+    <div class="big"><small id="big-l">Total amount (with GST)</small><b id="big-v">&#8377;0</b></div>
+    <table>
+      <tr><td id="r1-l">Amount before GST</td><td id="r1-v"></td></tr>
+      <tr><td id="r2-l">GST @ 18%</td><td id="r2-v"></td></tr>
+      <tr class="sub" id="row-cgst"><td>CGST</td><td id="cgst"></td></tr>
+      <tr class="sub" id="row-sgst"><td>SGST</td><td id="sgst"></td></tr>
+      <tr class="sub" id="row-igst" hidden><td>IGST</td><td id="igst"></td></tr>
+    </table>
+  </div>
+  <div class="copy"><button type="button" id="copy">Copy result</button><button type="button" id="clear">Clear</button></div>
+</div>
+<p style="font-size:13.5px;color:var(--muted);margin-top:10px">This calculator is for quick estimates. Always confirm the correct rate for your product or service on the official GST notifications before issuing an invoice.</p>
+
+<div class="toc"><strong>On this page:</strong><br><a href="#how">How GST is calculated</a><a href="#types">CGST, SGST and IGST</a><a href="#rates">GST rates in India</a><a href="#examples">Worked examples</a><a href="#invoice">GST on your invoice</a><a href="#faq">FAQ</a></div>
+
+<h2 id="how">How GST is calculated</h2>
+<p>Goods and Services Tax is charged as a percentage of the value of a sale. When you sell something, you add GST on top of your price and collect it from the customer. Later you deposit it with the government, after adjusting the GST you paid on your own purchases (input tax credit). The arithmetic you need day to day comes down to two formulas.</p>
+<h3>Adding GST to a price</h3>
+<div class="formula">GST amount = price &times; rate &divide; 100<br>Total = price + GST amount</div>
+<p>Use this when you quote a price before tax and want to know what to charge the customer.</p>
+<h3>Removing GST from a GST-inclusive amount</h3>
+<div class="formula">Price before GST = total &times; 100 &divide; (100 + rate)<br>GST amount = total &minus; price before GST</div>
+<p>Use this when a customer pays a fixed final amount and you need to know how much of it is tax. A common mistake is to take 18% of the total. That gives the wrong answer because the tax is calculated on the price before GST, not on the total that already includes it.</p>
+
+<h2 id="types">CGST, SGST and IGST: which one applies?</h2>
+<p>The kind of GST on an invoice depends on where the supplier and the place of supply are.</p>
+<table class="t">
+<tr><th>Situation</th><th>Tax charged</th><th>How it is split</th></tr>
+<tr><td>Supplier and customer in the same state</td><td>CGST + SGST (or UTGST in a union territory)</td><td>The rate is split equally. At 18%, CGST is 9% and SGST is 9%.</td></tr>
+<tr><td>Supplier and customer in different states</td><td>IGST</td><td>The full rate goes to one tax. At 18%, IGST is 18%.</td></tr>
+<tr><td>Imports and most exports</td><td>IGST (exports are generally zero-rated)</td><td>Rules differ for exports, so check the conditions before invoicing.</td></tr>
+</table>
+<p>The total tax is the same either way. Only the labels on the invoice and the way the money is shared between the Centre and the state change. Use the supply type selector in the calculator above to see both.</p>
+
+<h2 id="rates">GST rates in India</h2>
+<p>India reworked its GST rate structure with effect from 22 September 2025. The earlier four main slabs (5%, 12%, 18% and 28%) were simplified into two main rates, 5% and 18%, with a special 40% rate for sin and luxury goods. Items from the old 12% slab mostly moved to 5%, and many items from the old 28% slab moved to 18%. Some essentials and life-saving medicines are nil-rated or taxed at 5%.</p>
+<table class="t">
+<tr><th>Rate</th><th>What it generally covers</th></tr>
+<tr><td>0%</td><td>Exempt and nil-rated supplies, such as certain essential goods and some life-saving medicines.</td></tr>
+<tr><td>5%</td><td>Everyday items such as butter, ghee, packaged snacks, soaps, shampoos, toothpaste, bicycles and kitchen utensils, plus some services.</td></tr>
+<tr><td>18%</td><td>The standard rate. Most business and professional services (consulting, software, design, marketing), and goods such as air conditioners, televisions, cement and small cars.</td></tr>
+<tr><td>40%</td><td>Sin and luxury goods such as tobacco products, pan masala, aerated drinks and larger or luxury cars.</td></tr>
+<tr><td>3% and 0.25%</td><td>Special rates, for example 3% on gold and silver and 0.25% on rough diamonds and precious stones.</td></tr>
+</table>
+<div class="note">Rates change by notification and depend on the exact product or service code. The 12% and 28% buttons in the calculator are there only for invoices dated before 22 September 2025. Check the current notification or ask your accountant before you rely on a rate.</div>
+<p>For services, the rate depends on the service code (SAC). For goods, it depends on the product code (HSN). If you are unsure which one applies to you, look up the code on the GST portal or ask a chartered accountant.</p>
+
+<h2 id="examples">Worked examples</h2>
+<h3>Example 1: A freelancer quotes a design project</h3>
+<p>A designer in Pune quotes &#8377;40,000 for a logo and brand kit to a client in Pune. Design services are taxed at 18%.</p>
+<table class="t">
+<tr><th>Item</th><th>Amount</th></tr>
+<tr><td>Price before GST</td><td>&#8377;40,000.00</td></tr>
+<tr><td>CGST @ 9%</td><td>&#8377;3,600.00</td></tr>
+<tr><td>SGST @ 9%</td><td>&#8377;3,600.00</td></tr>
+<tr><td><strong>Invoice total</strong></td><td><strong>&#8377;47,200.00</strong></td></tr>
+</table>
+<p>If the same client were in Bengaluru, the invoice would show IGST @ 18% of &#8377;7,200 instead. The total stays &#8377;47,200.</p>
+<h3>Example 2: A shopkeeper has a GST-inclusive price</h3>
+<p>A shop sells a packet of ghee for &#8377;630 including 5% GST. To find the tax inside the price: price before GST = 630 &times; 100 &divide; 105 = &#8377;600, so the GST is &#8377;30 (&#8377;15 CGST and &#8377;15 SGST).</p>
+<h3>Example 3: Checking a bill that includes 18% GST</h3>
+<p>A client pays a lump sum of &#8377;11,800 for a service and asks for a GST invoice. Price before GST = 11,800 &times; 100 &divide; 118 = &#8377;10,000. The GST is &#8377;1,800. Many people wrongly compute 18% of 11,800 (&#8377;2,124), which overstates the tax.</p>
+<h3>Example 4: Discounts and GST</h3>
+<p>If you give a discount that is shown on the invoice, GST is generally calculated on the value after the discount. So a &#8377;5,000 item with a &#8377;500 discount at 18% GST is taxed on &#8377;4,500, which gives &#8377;810 of GST and a total of &#8377;5,310. Rules around discounts can have conditions, so check them for your case.</p>
+
+<h2 id="invoice">What GST means for your invoice</h2>
+<p>If you are registered under GST, your tax invoice needs more than a total. At a minimum it should show your GSTIN, the invoice number and date, the customer's details, a description of the goods or services with HSN or SAC codes, the taxable value, the rate and amount of CGST, SGST or IGST, and the total. Number your invoices in an unbroken series, and keep a copy. Our guide to <a href="blog/gst-invoice-format-india.html">what a valid GST invoice must contain</a> goes through each field, and the one on <a href="blog/invoice-numbering-best-practices.html">invoice numbering</a> covers how to keep a clean series.</p>
+<p>Not every business needs to register. Registration is required above turnover thresholds that differ for goods and services and for some states, and there are voluntary and special schemes such as composition. Thresholds and conditions get updated, so confirm the current ones on the official GST portal.</p>
+<div class="card" style="margin-top:26px"><h3>Make GST invoices without the arithmetic</h3><p>StampBook lets you create numbered invoices with tax and discount, share them on WhatsApp and collect payment by UPI. <a href="app.html">Open StampBook</a>.</p></div>
+
+<h2 id="faq" style="margin-top:34px">Frequently asked questions</h2>
+<details class="faq"><summary>Is GST calculated on the price or on the total?</summary><p>On the price before GST. When you only know the GST-inclusive total, first take out the tax using price = total &times; 100 &divide; (100 + rate).</p></details>
+<details class="faq"><summary>What is the GST on services like consulting or software development?</summary><p>Most professional and business services are taxed at 18%. A few services have different rates or exemptions, so check the service code for yours.</p></details>
+<details class="faq"><summary>Why does my invoice show both CGST and SGST?</summary><p>Because the supplier and the place of supply are in the same state. The rate is split in two equal halves, one for the Centre and one for the state. For sales to another state, IGST is charged instead.</p></details>
+<details class="faq"><summary>Which GST rate should I use for an invoice dated before 22 September 2025?</summary><p>Use the rate that applied on the date of supply. That may be one of the older rates, such as 12% or 28%. The calculator includes those two for that reason.</p></details>
+<details class="faq"><summary>Does GST apply if I am not registered?</summary><p>If you are below the registration threshold and not registered, you generally cannot charge GST on your invoices. Thresholds and exceptions apply, so check the current rules.</p></details>
+<details class="faq"><summary>Is this calculator an official tool?</summary><p>No. It is an independent convenience tool by StampBook and is not tax or legal advice. Confirm rates and rules with the GST portal or a qualified professional.</p></details>
+
+<p style="font-size:14px;color:var(--muted);margin-top:22px">Written by the StampBook team (Mandal Industries). Last reviewed December 2026. Rates reflect the GST structure in force from 22 September 2025; always verify against current notifications.</p>
+</div>
+
+<footer class="site"><div class="wrap">
+<div class="cols">
+<div><h4>StampBook</h4><p>Simple billing and invoicing for Indian freelancers, shops and small businesses. Operated by Mandal Industries.</p></div>
+<div><h4>Product</h4><ul><li><a href="features.html">Features</a></li><li><a href="app.html">Open the app</a></li><li><a href="faq.html">FAQ</a></li></ul></div>
+<div><h4>Learn</h4><ul><li><a href="gst-calculator.html">GST calculator</a></li><li><a href="blog/">Invoicing guides</a></li><li><a href="blog/gst-invoice-format-india.html">GST invoice format</a></li><li><a href="blog/invoice-payment-terms-explained.html">Payment terms</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms &amp; Conditions</a></li><li><a href="refund.html">Refund Policy</a></li><li><a href="disclaimer.html">Disclaimer</a></li></ul></div>
+</div>
+<p style="margin-top:22px;font-size:13px;opacity:.8">&copy; 2026 Mandal Industries (StampBook). All rights reserved.</p>
+</div></footer>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var mode='add', rate=18;
+  function inr(n){ return '₹' + n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function num(v){ var n=parseFloat(String(v).replace(/[^0-9.]/g,'')); return isFinite(n)?n:NaN; }
+  function calc(){
+    var a=num($('amount').value), res=$('res');
+    if(isNaN(a)||a<=0){ res.hidden=true; return; }
+    var base,gst,total;
+    if(mode==='add'){ base=a; gst=Math.round(base*rate)/100; total=base+gst; }
+    else { total=a; base=Math.round(total*10000/(100+rate))/100; gst=total-base; }
+    gst=Math.round(gst*100)/100; total=Math.round(total*100)/100; base=Math.round(base*100)/100;
+    var inter=$('sup').value==='inter', half=Math.round(gst*50)/100, rh=rate/2;
+    $('big-l').textContent = mode==='add' ? 'Total amount (with GST)' : 'Amount before GST';
+    $('big-v').textContent = inr(mode==='add' ? total : base);
+    $('r1-l').textContent = mode==='add' ? 'Amount before GST' : 'Total amount (with GST)';
+    $('r1-v').textContent = inr(mode==='add' ? base : total);
+    $('r2-l').textContent = 'GST @ ' + rate + '%';
+    $('r2-v').textContent = inr(gst);
+    $('row-cgst').hidden=inter; $('row-sgst').hidden=inter; $('row-igst').hidden=!inter;
+    $('cgst').textContent = 'CGST @ '+rh+'%: '+inr(half); $('sgst').textContent='SGST @ '+rh+'%: '+inr(gst-half);
+    $('igst').textContent = 'IGST @ '+rate+'%: '+inr(gst);
+    res.hidden=false;
+  }
+  function setMode(m){ mode=m; $('m-add').classList.toggle('on',m==='add'); $('m-rem').classList.toggle('on',m==='rem');
+    $('amt-label').textContent = m==='add' ? 'Amount before GST' : 'Amount including GST'; calc(); }
+  $('m-add').onclick=function(){setMode('add')}; $('m-rem').onclick=function(){setMode('rem')};
+  $('rates').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return;
+    rate=parseFloat(b.getAttribute('data-r')); $('custom').value='';
+    Array.prototype.forEach.call($('rates').children,function(x){x.classList.toggle('on',x===b)}); calc(); });
+  $('custom').addEventListener('input',function(){ var r=num(this.value); if(isNaN(r)||r<0||r>100){ return; } rate=r;
+    Array.prototype.forEach.call($('rates').children,function(x){x.classList.remove('on')}); calc(); });
+  $('amount').addEventListener('input',calc); $('sup').addEventListener('change',calc);
+  $('clear').onclick=function(){ $('amount').value=''; $('custom').value=''; calc(); $('amount').focus(); };
+  $('copy').onclick=function(){
+    if($('res').hidden) return;
+    var t='GST calculation ('+(mode==='add'?'add':'remove')+' GST @ '+rate+'%)\n'+$('r1-l').textContent+': '+$('r1-v').textContent+'\n'+$('r2-l').textContent+': '+$('r2-v').textContent+'\n'+(mode==='add'?'Total: ':'Total (with GST): ')+(mode==='add'?$('big-v').textContent:$('r1-v').textContent);
+    var done=function(){ $('copy').textContent='Copied'; setTimeout(function(){$('copy').textContent='Copy result'},1500); };
+    try{ navigator.clipboard.writeText(t).then(done,done); }catch(e){ done(); }
+  };
+})();
+</script>
+</body>
+</html>
