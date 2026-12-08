@@ -4864,6 +4864,7 @@ goto = function(screen, opts){
       const fresh = rows.filter(function(p){ return new Date(p.created_at) > new Date(last); });
       if(!fresh.length) return;
       try{ localStorage.setItem(key, fresh[0].created_at); }catch(e){}
+      return; // server push (payment-push) delivers this, even when the app is closed
       if(!notifPrefs.paymentReceived) return;
       if(!(await ensurePerm())) return;
       await LN.schedule({ notifications: fresh.slice(0,3).map(function(p, idx){
