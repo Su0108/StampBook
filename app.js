@@ -4659,7 +4659,6 @@ goto = function(screen, opts){
     const FS = cap.Plugins.Filesystem;
     const data = await toBase64(blob);
     try {
-      try { await FS.requestPermissions(); } catch(e){}
       name = await uniqueDocName(FS, name);
       const wr = await FS.writeFile({ path: 'StampBook/' + name, data: data, directory: 'DOCUMENTS', recursive: true });
       try {
