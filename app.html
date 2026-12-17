@@ -886,6 +886,18 @@
       <div class="menurow" onclick="goto('features')"><span class="l" id="help-features"></span><span class="muted" id="help-chevA"></span></div>
       <div class="menurow" onclick="goto('pricing')"><span class="l" id="help-pricing"></span><span class="muted" id="help-chevB"></span></div>
       <div class="menurow" onclick="goto('about')"><span class="l" id="help-about"></span><span class="muted" id="help-chevC"></span></div>
+      <div class="menurow" onclick="goto('how')"><span class="l" id="help-how"></span><span class="muted help-chev"></span></div>
+      <div class="menurow" onclick="goto('who')"><span class="l" id="help-who"></span><span class="muted help-chev"></span></div>
+
+
+      <div style="font-size:14px;font-weight:800;margin:22px 0 10px;">Free tools</div>
+      <a class="menurow" href="https://stampbook.shop/gst-calculator.html" target="_blank" rel="noopener" style="text-decoration:none;"><span class="l" id="help-gst"></span><span class="muted help-chev"></span></a>
+      <a class="menurow" href="https://stampbook.shop/qr-code-generator.html" target="_blank" rel="noopener" style="text-decoration:none;"><span class="l" id="help-qr"></span><span class="muted help-chev"></span></a>
+
+      <div style="font-size:14px;font-weight:800;margin:22px 0 10px;">Guides for small business owners</div>
+      <a class="menurow" href="https://stampbook.shop/blog/gst-invoice-format-india.html" target="_blank" rel="noopener" style="text-decoration:none;"><span class="l" id="help-g1"></span><span class="muted help-chev"></span></a>
+      <a class="menurow" href="https://stampbook.shop/blog/how-to-create-professional-invoice.html" target="_blank" rel="noopener" style="text-decoration:none;"><span class="l" id="help-g2"></span><span class="muted help-chev"></span></a>
+      <a class="menurow" href="https://stampbook.shop/blog/invoice-payment-terms-explained.html" target="_blank" rel="noopener" style="text-decoration:none;"><span class="l" id="help-g3"></span><span class="muted help-chev"></span></a>
 
       <div style="font-size:14px;font-weight:800;margin:22px 0 10px;">Legal</div>
       <div class="menurow" onclick="goto('terms')">
@@ -897,6 +909,7 @@
       <div class="menurow" onclick="goto('refund')">
         <span class="l" id="help-refund"></span><span class="muted" id="help-chev6"></span>
       </div>
+      <div class="menurow" onclick="goto('disclaimer')"><span class="l" id="help-disc"></span><span class="muted help-chev"></span></div>
 
       <div style="font-size:14px;font-weight:800;margin:22px 0 10px;">Frequently Asked Questions</div>
       <div id="help-faq"></div>
@@ -951,6 +964,42 @@
         <h2>Contact</h2>
         <p>Email: stampbook03@gmail.com<br>WhatsApp / Phone: +91 90837 87933</p>
         <p>Website: stampbook.shop</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-how">
+    <div class="topbar"><div class="backrow"><div class="iconbtn" onclick="goto('help')" id="how-back"></div><h1>How it works</h1></div></div>
+    <div class="px legal-doc">
+      <div class="card">
+        <h2>1. Set up your business</h2><p>Add your business name, address, GSTIN, bank or UPI details and logo once.</p>
+        <h2>2. Add a client and invoice</h2><p>Pick or add a client, add items and quantities, and StampBook totals everything and numbers the invoice.</p>
+        <h2>3. Share and get paid</h2><p>Send the link or PDF on WhatsApp or email. Record the payment when it arrives and the status updates.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-who">
+    <div class="topbar"><div class="backrow"><div class="iconbtn" onclick="goto('help')" id="who-back"></div><h1>Who uses StampBook</h1></div></div>
+    <div class="px legal-doc">
+      <div class="card">
+        <p>StampBook is made for people who bill clients but do not want complicated accounting software: freelance designers and developers, photographers, tutors, consultants, repair and service shops, wholesalers and home businesses.</p>
+        <p>If you currently make invoices in Word, Excel or on paper, StampBook replaces that with something faster and tidier, without monthly fees.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-disclaimer">
+    <div class="topbar"><div class="backrow"><div class="iconbtn" onclick="goto('help')" id="disclaimer-back"></div><h1>Disclaimer</h1></div></div>
+    <div class="px legal-doc">
+      <div class="card">
+        <p>StampBook is a billing and invoicing app operated by <strong>Mandal Industries</strong>. This page explains what our software and our guides can and cannot do.</p>
+        <h2>1. General information only</h2><p>The articles in our blog and the text on our website are general information for small business owners. They are not legal, tax, accounting or financial advice. Tax rules, including GST, change over time. Please confirm details with a chartered accountant, a tax professional or the official government portal before you act on them.</p>
+        <h2>2. You choose the tax details</h2><p>StampBook calculates totals from the tax rate, discount and amounts that you enter. It does not decide which GST rate, HSN or SAC code, or tax treatment applies to what you sell. You are responsible for the accuracy of every invoice you issue.</p>
+        <h2>3. Not an accounting or tax filing tool</h2><p>StampBook helps you create invoices, track clients and payments, and view simple reports. It does not file GST returns and does not replace your books of account or advice from your accountant.</p>
+        <h2>4. Payments</h2><p>Payments go directly to your own UPI ID or your own payment gateway account. StampBook does not hold your funds and is not a party to the sale between you and your client.</p>
+        <h2>5. Availability</h2><p>We work to keep the app running, but we cannot promise it will always be available or free of errors. Please keep your own copies of important invoices, for example by downloading the PDF.</p>
+        <h2>6. Questions</h2><p>Write to stampbook03@gmail.com if something looks wrong or out of date.</p>
       </div>
     </div>
   </div>
@@ -1317,7 +1366,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="demo.js"></script>
 <script src="core.js?v=6"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 <script src="update.js"></script>
 <script src="extra.js"></script>
 <script src="getapp.js"></script>
@@ -1327,5 +1376,6 @@
 <script src="hero-premium.js"></script>
 <script src="admin-premium2.js"></script>
 <script src="guest.js"></script>
+<script src="helpmore.js"></script>
 </body>
 </html>
