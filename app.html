@@ -80,6 +80,7 @@
       <button class="btn" id="login-btn" onclick="doSendLoginOtp()">Send OTP</button>
       <div class="login-note" id="login-note">A 6-digit OTP will be sent to your email address.</div>
       <div class="switch-row">New here? <button onclick="goto('register')">Create an account</button></div>
+      <div id="guest-explore"><button onclick="startGuest()">Explore the app first</button></div>
       <div class="login-support">
         <div class="login-support-title" id="login-support-toggle" onclick="toggleLoginSupport()">
           <span>Need Help? Contact</span><span class="muted" id="login-support-chev0"></span>
@@ -872,14 +873,19 @@
         <span class="l" id="help-call"></span><span class="muted" id="help-chev3"></span>
       </a>
 
-      <div style="font-size:14px;font-weight:800;margin:22px 0 10px;">Contact Support</div>
-      <div class="card" style="margin-bottom:8px;">
+      <div class="guest-hide" style="font-size:14px;font-weight:800;margin:22px 0 10px;">Contact Support</div>
+      <div class="card guest-hide" style="margin-bottom:8px;">
         <div class="field" style="margin-bottom:8px;"><input id="support-ticket-subject" placeholder="Subject"></div>
         <div class="field" style="margin-bottom:8px;"><textarea id="support-ticket-message" rows="4" placeholder="Describe your issue or question..."></textarea></div>
         <div class="auth-error" id="support-ticket-error"></div>
         <button class="btn" id="support-ticket-btn" onclick="doSubmitSupportTicket()">Submit Request</button>
       </div>
       <div id="my-tickets-list"></div>
+
+      <div style="font-size:14px;font-weight:800;margin:22px 0 10px;">About StampBook</div>
+      <div class="menurow" onclick="goto('features')"><span class="l" id="help-features"></span><span class="muted" id="help-chevA"></span></div>
+      <div class="menurow" onclick="goto('pricing')"><span class="l" id="help-pricing"></span><span class="muted" id="help-chevB"></span></div>
+      <div class="menurow" onclick="goto('about')"><span class="l" id="help-about"></span><span class="muted" id="help-chevC"></span></div>
 
       <div style="font-size:14px;font-weight:800;margin:22px 0 10px;">Legal</div>
       <div class="menurow" onclick="goto('terms')">
@@ -894,6 +900,58 @@
 
       <div style="font-size:14px;font-weight:800;margin:22px 0 10px;">Frequently Asked Questions</div>
       <div id="help-faq"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-features">
+    <div class="topbar"><div class="backrow"><div class="iconbtn" onclick="goto('help')" id="features-back"></div><h1>Features</h1></div></div>
+    <div class="px legal-doc">
+      <div class="card">
+        <h2>Professional invoices</h2><p>Create numbered invoices with line items, tax, discount and extra charges. Ten templates with your logo and brand colour, and one-tap PDF download.</p>
+        <h2>Clients and payments</h2><p>Keep client details, see what each client owes, and record full or partial payments against any invoice.</p>
+        <h2>UPI QR and online payment</h2><p>Show a UPI QR with the exact amount, or connect your own Razorpay account so clients can pay from the invoice link.</p>
+        <h2>Share on WhatsApp</h2><p>Send a short link instead of a heavy attachment. Clients can view the invoice and pay without creating an account.</p>
+        <h2>Reports and expenses</h2><p>See revenue by month, outstanding amounts, top clients and your expenses in one place.</p>
+        <h2>Secure login</h2><p>Sign in with a one-time password sent to your email. No password to remember.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-pricing">
+    <div class="topbar"><div class="backrow"><div class="iconbtn" onclick="goto('help')" id="pricing-back"></div><h1>Pricing &amp; Payments</h1></div></div>
+    <div class="px legal-doc">
+      <div class="updated">Last updated: December 17, 2026</div>
+      <div class="card">
+        <p>StampBook, operated by <strong>Mandal Industries</strong>, is free to use. Here is what is free, what you can pay for, and how money moves.</p>
+        <h2>What does it cost?</h2>
+        <ul>
+          <li><strong>Free: &#8377;0</strong> &ndash; all features, with ads.</li>
+          <li><strong>Ad-free weekly: &#8377;79</strong> for 7 days.</li>
+          <li><strong>Ad-free monthly: &#8377;199</strong> for 30 days.</li>
+          <li><strong>Ad-free yearly: &#8377;799</strong> for 365 days.</li>
+        </ul>
+        <p>Ad-free plans are one-time purchases. They do not auto-renew, and ads return when the period ends. The exact price is shown before you pay.</p>
+        <h2>Where payments are used</h2>
+        <p><strong>1. Buying an ad-free plan (you pay StampBook).</strong> Choose a plan in the app and pay through Razorpay checkout using UPI, cards, net banking or other methods Razorpay offers. The payment goes to Mandal Industries and the ad-free period is applied once the payment is verified. See the Refund policy under Help &amp; Support.</p>
+        <p><strong>2. Your clients paying your invoices (they pay you).</strong> Each invoice can show your UPI ID with a QR code, or your own Razorpay account for online payment. Those payments go directly to your own UPI ID or gateway account. StampBook does not receive, hold or guarantee those funds.</p>
+        <h2>Is it secure?</h2>
+        <p>Card, UPI and bank details are entered on Razorpay's secure checkout. StampBook never sees or stores card numbers, CVV or UPI PINs.</p>
+        <h2>Need help?</h2>
+        <p>Email stampbook03@gmail.com or WhatsApp +91 90837 87933.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-about">
+    <div class="topbar"><div class="backrow"><div class="iconbtn" onclick="goto('help')" id="about-back"></div><h1>About StampBook</h1></div></div>
+    <div class="px legal-doc">
+      <div class="card">
+        <p>StampBook is a billing and invoicing app built by <strong>Mandal Industries</strong> in India for freelancers, shops and small businesses who still bill with paper slips, Word files or spreadsheets.</p>
+        <p>Our goal is simple: let a small business create a clean, numbered invoice in under a minute, share it on WhatsApp, and make paying it as easy as scanning a QR code.</p>
+        <h2>Contact</h2>
+        <p>Email: stampbook03@gmail.com<br>WhatsApp / Phone: +91 90837 87933</p>
+        <p>Website: stampbook.shop</p>
+      </div>
     </div>
   </div>
 
@@ -1258,7 +1316,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="core.js?v=6"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 <script src="update.js"></script>
 <script src="extra.js"></script>
 <script src="getapp.js"></script>
@@ -1267,5 +1325,6 @@
 <script src="tplpreview.js?v=2"></script>
 <script src="hero-premium.js"></script>
 <script src="admin-premium2.js"></script>
+<script src="guest.js"></script>
 </body>
 </html>

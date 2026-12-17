@@ -650,7 +650,7 @@ function goto(name, opts){
   opts = opts || {};
   const auth = getAuth();
   const isPublicInvoiceRoute = name==='invoice-detail' && publicInvoiceView;
-  if(!auth && !['splash','login','register','otp'].includes(name) && !isPublicInvoiceRoute){
+  if(!auth && !['splash','login','register','otp'].includes(name) && !isPublicInvoiceRoute && !(window.__guest && (window.GUEST_OK||[]).includes(name))){
     name = 'login';
   }
   if((name==='admin' || name==='admin-user-detail' || name==='admin-notices') && (!auth || auth.role!=='admin')){
@@ -4244,6 +4244,8 @@ async function finishBoot(){
       let target;
       if(sharedId && currentInvoiceId===sharedId){
         target = 'invoice-detail';
+      } else if(!getAuth() && window.guestEntry && window.guestEntry()){
+        target = 'home';
       } else if(!getAuth()){
         target = 'login';
         if(accountSuspended) showAuthError('login-error', 'Your account has been suspended. Please contact support.');
