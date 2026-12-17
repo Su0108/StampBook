@@ -1,15 +1,12 @@
-// guest.js - web-only guest/demo mode. Native APK is unaffected (always requires login).
+// guest.js - web-only demo mode (works with demo.js). Native APK is unaffected: it always requires login.
 (function(){
   var cap = window.Capacitor;
   var native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
-  window.GUEST_OK = ['home','help','terms','privacy','refund','features','pricing','about'];
-  window.__guest = false;
-  function guestOn(){ try{ return !!(window.__guest && !getAuth()); }catch(e){ return false; } }
+  function isDemo(){ try{ return !!(currentAuth && currentAuth.id === 'demo-user'); }catch(e){ return false; } }
 
   var css = document.createElement('style');
   css.textContent =
-    'body.guest .guest-hide{display:none!important}' +
-    'body.guest ins.adsbygoogle,body.guest #anchor-ad-bar{display:none!important}' +
+    'body.guest .adblock-wrap,body.guest ins.adsbygoogle,body.guest #anchor-ad-bar,body.guest #sbchat-entry,body.guest #sbchat-fab{display:none!important}' +
     '#guest-banner{margin:4px 16px 12px;padding:12px 14px;border-radius:14px;background:#fdf1ef;border:1px solid #f1d2cd;display:none}' +
     '#guest-banner b{display:block;font-size:13.5px;margin-bottom:3px}' +
     '#guest-banner span{display:block;font-size:12.5px;line-height:1.5;color:#6b5f5d;margin-bottom:10px}' +
@@ -18,44 +15,59 @@
     '#guest-explore button{background:none;border:0;color:#C0392B;font-weight:700;font-size:14px;text-decoration:underline}';
   document.head.appendChild(css);
 
-  function begin(){
-    window.__guest = true;
-    try{ profile.name = 'Guest'; profile.designation = 'Demo mode'; }catch(e){}
+  async function startDemo(){
+    if(window.__demoReset) window.__demoReset();
+    currentAuth = { id:'demo-user', email:'demo@stampbook.shop', name:'Demo User', role:'user', loggedInAt:new Date().toISOString() };
+    window.__demoActive = true;
+    try{ profile.name = 'Demo User'; profile.designation = 'Demo account'; profile.email = 'demo@stampbook.shop'; profile.adsEnabled = false; }catch(e){}
+    try{ await fetchAllData(); }catch(e){}
     try{ paintStaticChrome(); }catch(e){}
   }
-  window.guestEntry = function(){
-    if(native || getAuth()) return false;
-    if(/^#\/(login|register|otp)/.test(location.hash)) return false;
-    begin(); return true;
+  function exitDemo(){
+    window.__demoActive = false;
+    currentAuth = null;
+    try{ clients = []; invoices = []; payments = []; expenses = []; activity = []; }catch(e){}
+    try{ profile.name = ''; profile.designation = ''; profile.email = ''; profile.adsEnabled = true; }catch(e){}
+    try{ paintStaticChrome(); }catch(e){}
+  }
+  window.guestEntry = async function(){
+    if(native || (typeof getAuth === 'function' && getAuth())) return false;
+    if(/^#\/(register|otp)/.test(location.hash)) return false;
+    // '#/login' left over in the address bar or history still opens the demo; only a reload on the login screen stays there
+    if(/^#\/login/.test(location.hash)){ try{ if(isReloadNavigation()) return false; }catch(e){} }
+    await startDemo();
+    return true;
   };
-  window.startGuest = function(){ begin(); goto('home'); };
+  window.startGuest = async function(){ await startDemo(); goto('home'); };
 
-  // no ads while browsing as a guest
   var _off = window.adsCurrentlyOff;
-  if(typeof _off === 'function') window.adsCurrentlyOff = function(){ return guestOn() || _off.apply(this, arguments); };
+  if(typeof _off === 'function') window.adsCurrentlyOff = function(){ return isDemo() || _off.apply(this, arguments); };
 
   function decorate(){
-    var g = guestOn();
-    document.body.classList.toggle('guest', g);
+    var d = isDemo();
+    document.body.classList.toggle('guest', d);
     var home = document.getElementById('screen-home');
     if(home){
       var b = document.getElementById('guest-banner');
       if(!b){
         b = document.createElement('div'); b.id = 'guest-banner';
-        b.innerHTML = '<b>You are exploring StampBook as a guest</b><span>This is a demo. Log in to create invoices, add clients and record payments. Read about features, pricing and policies in Help &amp; Support.</span><button onclick="goto(\'login\')">Log in or sign up</button> <button style="background:#fff;color:#C0392B;border:1px solid #C0392B" onclick="goto(\'help\')">Help &amp; Support</button>';
+        b.innerHTML = '<b>Demo mode</b><span>You are exploring StampBook with sample data. Everything works, but nothing is saved. Log in or sign up to use it for real.</span><button onclick="goto(\'login\')">Log in or sign up</button> <button style="background:#fff;color:#C0392B;border:1px solid #C0392B" onclick="goto(\'help\')">Help &amp; Support</button>';
         var tb = home.querySelector('.topbar');
         if(tb && tb.parentNode) tb.parentNode.insertBefore(b, tb.nextSibling); else home.insertBefore(b, home.firstChild);
       }
-      b.style.display = g ? 'block' : 'none';
+      b.style.display = d ? 'block' : 'none';
     }
-    var hb = document.getElementById('help-back'); if(hb) hb.setAttribute('onclick', "goto('" + (g ? 'home' : 'profile') + "')");
     var ex = document.getElementById('guest-explore');
-    if(ex) ex.style.display = (!native && !getAuth()) ? 'block' : 'none';
+    if(ex) ex.style.display = (!native && !isDemo()) ? 'block' : 'none';
   }
   var _goto = window.goto;
-  window.goto = function(){ var r = _goto.apply(this, arguments); try{ decorate(); }catch(e){} return r; };
+  window.goto = function(name){
+    if(name === 'login' && isDemo()) exitDemo();
+    var r = _goto.apply(this, arguments);
+    try{ decorate(); }catch(e){}
+    return r;
+  };
 
-  // About rows inside Help & Support
   var _help = window.renderHelp;
   window.renderHelp = function(){
     var r = _help.apply(this, arguments);
