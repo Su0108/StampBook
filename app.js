@@ -4970,6 +4970,19 @@ async function initPush(){
     if(perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') perm = await PN.requestPermissions();
     if(perm.receive !== 'granted') return;
     await PN.register();
+    try{
+      const AU = window.Capacitor.Plugins.AppUpdater;
+      if(AU && AU.batteryStatus){
+        const st = await AU.batteryStatus();
+        let asked = 0; try{ asked = +localStorage.getItem('sb_batt_asked') || 0; }catch(e){}
+        if(!st.unrestricted && Date.now() - asked > 3*86400000){
+          try{ localStorage.setItem('sb_batt_asked', String(Date.now())); }catch(e){}
+          if(confirm('Get notifications instantly, even when the app is closed?\n\nOn the next screen tap "Allow".')){
+            await AU.requestBatteryExemption();
+          }
+        }
+      }
+    }catch(e){}
   }catch(e){
     console.warn('Push init failed', e);
   }
