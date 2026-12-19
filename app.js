@@ -2760,36 +2760,37 @@ function downloadInvoicePDF(invId, btn){
       }
     }, 30);
 }
+/*share-v2*/
 async function shareInvoice(invId, kind, btn){
   const inv = computeInvoice(getDisplayInvoice(invId));
   const c = getDisplayClient(inv.clientId) || {};
   const business = getDisplayBusiness();
   if(btn) setBtnLoading(btn, true);
-  const longLink = invoiceShareLink(invId);
-  const shortLink = await shortenLink(longLink);
-  const text = `Invoice ${inv.id} from ${business.name}\nClient: ${c.name||''}\nAmount: ${rupee(inv.total)} · ${inv.status}\nClick to Pay: ${shortLink}`;
-  if(kind==='whatsapp'){
-    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
-  } else if(kind==='email'){
-    const subject = encodeURIComponent(`Invoice ${inv.id} from ${business.name}`);
-    window.location.href = `mailto:${c.email||''}?subject=${subject}&body=${encodeURIComponent(text)}`;
-  } else {
-    if(navigator.share){
-      try{
-        await navigator.share({ title:'Invoice '+inv.id, text, url: shortLink });
-      }catch(e){  }
-    } else if(navigator.clipboard){
-      try{
-        await navigator.clipboard.writeText(shortLink);
-        showToast('Link copied: ' + shortLink);
-      }catch(e){
-        prompt('Copy this link:', shortLink);
+  const link = await shortenLink(invoiceShareLink(invId));
+  const text = `Invoice from ${business.name}\nClient: ${c.name||''}\nAmount: ${rupee(inv.total)} · ${inv.status}\nView & Pay: ${link}`;
+  const copy = async ()=>{ try{ await navigator.clipboard.writeText(link); return true; }catch(e){ return false; } };
+  try{
+    if(kind==='whatsapp'){
+      const ph = String(c.phone||'').replace(/\D/g,'').slice(-10);
+      if(ph.length===10){
+        window.open('https://wa.me/'+COUNTRY_CODE.replace('+','')+ph+'?text='+encodeURIComponent(text), '_blank');
+        if(await copy()) showToast('Link copied too — paste it if this number is not on WhatsApp');
+      } else {
+        const ok = await copy();
+        window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank');
+        showToast(ok ? 'No client phone saved — link copied, choose a contact' : 'No client phone saved — choose a contact');
       }
+    } else if(kind==='email'){
+      const subject = encodeURIComponent(`Your invoice from ${business.name}`);
+      window.location.href = `mailto:${c.email||''}?subject=${subject}&body=${encodeURIComponent(text)}`;
+    } else if(navigator.share){
+      try{ await navigator.share({ title:'Invoice from '+business.name, text }); }catch(e){}
+    } else if(await copy()){
+      showToast('Link copied: '+link);
     } else {
-      prompt('Copy this link:', shortLink);
+      prompt('Copy this link:', link);
     }
-  }
-  if(btn) setBtnLoading(btn, false);
+  } finally { if(btn) setBtnLoading(btn, false); }
 }
 async function markAsSent(id){
   const inv = invoices.find(i=>i.id===id);
@@ -3069,8 +3070,8 @@ async function quickAddClient(){
   const phone = $('qc-phone').value.trim();
   if(!PHONE_RE.test(phone)){ alert('Please enter a valid 10-digit phone number.'); return; }
   const email = $('qc-email').value.trim();
-  if(!email){ alert('Please enter the client\'s email address.'); return; }
-  if(!EMAIL_RE.test(email)){ alert('Please enter a valid email address.'); return; }
+  
+  if(email && !EMAIL_RE.test(email)){ alert('Please enter a valid email address.'); return; }
   const { data, error } = await sb.from('clients').insert({ user_id:currentAuth.id, name, phone, email, address:'', gstin:'', notes:'' }).select().single();
   if(error){ alert('Could not add client: '+error.message); return; }
   const client = { id:data.id, name, phone, email, address:'', gstin:'', notes:'' };
@@ -3243,8 +3244,7 @@ async function saveClient(btn){
     const phone = $('ac-phone').value.trim();
     if(!PHONE_RE.test(phone)){ alert('Please enter a valid 10-digit phone number.'); return; }
     const email = $('ac-email').value.trim();
-    if(!email){ alert('Please enter the client\'s email address.'); return; }
-    if(!EMAIL_RE.test(email)){ alert('Please enter a valid email address.'); return; }
+    if(email && !EMAIL_RE.test(email)){ alert('Please enter a valid email address.'); return; }
     const row = {
       name,
       phone,
@@ -4306,7 +4306,7 @@ function syncLoginIdentifierUI(){
 async function doSendLoginOtp(){
   hideAuthError('login-error');
   const email = $('login-identifier').value.trim().toLowerCase();
-  if(!EMAIL_RE.test(email)){
+  if(email && !EMAIL_RE.test(email)){
     showAuthError('login-error','Please enter a valid email address.');
     return;
   }
@@ -4348,7 +4348,7 @@ async function startRegisterEmailVerification(){
     showAuthError('reg-error','Please enter a valid 10-digit phone number, or leave it empty.');
     return;
   }
-  if(!EMAIL_RE.test(email)){
+  if(email && !EMAIL_RE.test(email)){
     showAuthError('reg-error','Please enter a valid email address.');
     return;
   }
@@ -4413,7 +4413,7 @@ async function completeRegistration(errId, btnId){
     showAuthError(errId,'Please enter a valid 10-digit phone number, or leave it empty.');
     return;
   }
-  if(!EMAIL_RE.test(email)){
+  if(email && !EMAIL_RE.test(email)){
     showAuthError(errId,'Please enter a valid email address.');
     return;
   }
