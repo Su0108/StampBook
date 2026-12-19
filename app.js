@@ -212,6 +212,7 @@ async function logLoginEvent(kind){
 function mapInvoiceRow(row, items){
   return { id:row.id, clientId:row.client_id, date:row.date, dueDate:row.due_date, stage:row.stage,
     discount:Number(row.discount||0), paid:Number(row.paid||0),
+    publicToken: row.public_token || '',
     items:(items||[]).map(it=>({name:it.name, qty:Number(it.qty), price:Number(it.price)})) };
 }
 function mapPaymentRow(row){
@@ -425,8 +426,10 @@ function teardownRealtimeSync(){
 let publicInvoiceData = null;
 let publicClientData = null;
 let publicBusinessData = null;
-async function loadPublicInvoice(id){
-  const { data, error } = await sb.rpc('get_public_invoice', { p_invoice_id: id });
+async function loadPublicInvoice(id, byToken){
+  const { data, error } = byToken
+    ? await sb.rpc('get_public_invoice_by_token', { p_token: id })
+    : await sb.rpc('get_public_invoice', { p_invoice_id: id });
   if(error || !data || !data.invoice) return false;
   const invRow = data.invoice;
   publicInvoiceData = mapInvoiceRow(invRow, data.items || []);
@@ -2224,14 +2227,17 @@ async function renderUpiQrOnPage(inv){
 }
 // ---------------- PDF / SHARE ----------------
 const pdfRupee = (n) => 'Rs. ' + _inr.format(Math.round(Number(n||0)));
-const CANONICAL_APP_URL = 'https://stampbook.shop/app.html';
+const CANONICAL_APP_URL = 'https://stampbook.shop/';
 function appBaseUrl(){
   return CANONICAL_APP_URL;
 }
 function invoiceShareLink(invId){
-  return appBaseUrl() + '#/pay/' + encodeURIComponent(invId);
+  var inv = (typeof invoices !== 'undefined' && invoices.find(function(i){ return i.id === invId; })) || (publicInvoiceData && publicInvoiceData.id === invId ? publicInvoiceData : null);
+  var tok = inv && inv.publicToken;
+  return tok ? appBaseUrl() + '#/p/' + tok : appBaseUrl() + '#/pay/' + encodeURIComponent(invId);
 }
 async function shortenLink(longUrl){
+  if(String(longUrl).indexOf(CANONICAL_APP_URL) === 0) return longUrl; // already short and on our own domain
   try{
     const { data, error } = await sb.functions.invoke('shorten-link', { body: { url: longUrl } });
     if(error || !data || !data.short) throw new Error('shorten failed');
@@ -4216,7 +4222,7 @@ async function finishBoot(){
             goto(activeName, { fromPopstate:true });
           }
         }).catch(()=>{});
-    } else if(/^#\/(pay|invoice)\//.test(location.hash)){
+    } else if(/^#\/(pay|invoice|p)\//.test(location.hash)){
       try{ await fetchAllData(); }
       catch(e){ reportCrash(e && e.message, e && e.stack, 'boot'); }
     } else {
@@ -4227,10 +4233,13 @@ async function finishBoot(){
     }
   }
   const payMatch = location.hash.match(/^#\/pay\/(.+)$/);
-  const invMatch = payMatch ? null : location.hash.match(/^#\/invoice\/(.+)$/);
-  const sharedId = payMatch ? decodeURIComponent(payMatch[1])
+  const tokMatch = location.hash.match(/^#\/p\/([A-Za-z0-9]{8,64})$/);
+  const invMatch = (payMatch || tokMatch) ? null : location.hash.match(/^#\/invoice\/(.+)$/);
+  let sharedId = payMatch ? decodeURIComponent(payMatch[1])
   : invMatch ? decodeURIComponent(invMatch[1]) : null;
-  if(sharedId){
+  if(tokMatch){
+    if(await loadPublicInvoice(tokMatch[1], true)) sharedId = currentInvoiceId;
+  } else if(sharedId){
     const ownCopy = !payMatch && currentAuth && invoices.find(i=>i.id===sharedId);
     if(ownCopy){
       currentInvoiceId = sharedId;
@@ -4255,7 +4264,7 @@ async function finishBoot(){
         const auth = getAuth();
         target = (auth && auth.role==='admin') ? 'admin' : 'home';
       }
-      history.replaceState({ screen:target }, '', '#/'+(target==='invoice-detail' ? 'invoice/'+currentInvoiceId : target));
+      history.replaceState({ screen:target }, '', (tokMatch && publicInvoiceView && target==='invoice-detail') ? '#/p/'+tokMatch[1] : '#/'+(target==='invoice-detail' ? 'invoice/'+currentInvoiceId : target));
       goto(target, { fromPopstate:true });
     }, wait);
 }

@@ -1,6 +1,6 @@
 // StampBook service worker: cache the app shell, never cache API/ads/auth calls.
-const V = 'sb-shell-v11-c';
-const SHELL = ['app.html','app.js?v=12','core.js?v=6','style.min.css?v=4'];
+const V = 'sb-shell-v12';
+const SHELL = ['index.html','app.js?v=21','core.js?v=6','style.min.css?v=4'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(()=>{})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -11,7 +11,7 @@ self.addEventListener('fetch', e => {
   if(!sameOrigin && !isFont) return; // Supabase, ads, Razorpay etc. go straight to network
   if(sameOrigin && !/\.(js|css|json|png|jpg|svg|html)$/.test(u.pathname) && u.pathname !== '/') return;
   if(r.mode === 'navigate'){ // network first for pages, cache fallback offline
-    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(V).then(x=>x.put(r,c)); return res; }).catch(()=>caches.match(r).then(m=>m||caches.match('app.html'))));
+    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(V).then(x=>x.put(r,c)); return res; }).catch(()=>caches.match(r).then(m=>m||caches.match('index.html'))));
     return;
   }
   e.respondWith(caches.match(r).then(m => { // stale-while-revalidate for assets
