@@ -43,9 +43,9 @@ body.dark-mode #screen-admin-notices{
 #screen-admin-notices .topbar h1{ font-size:21px; letter-spacing:-.3px; }
 #screen-admin .topbar > div:first-child > .muted{
   font-size:11px !important;
-  font-weight:600;
+  font-weight:800;
   letter-spacing:1px;
-  text-transform:none;
+  text-transform:uppercase;
   color:var(--red);
   margin-bottom:4px;
 }
@@ -83,13 +83,13 @@ body.dark-mode #screen-admin .iconbtn.solid{ background:var(--red); color:#fff; 
 }
 #screen-admin .stat .muted{
   font-size:10.5px !important;
-  font-weight:600;
+  font-weight:800;
   letter-spacing:.7px;
-  text-transform:none;
+  text-transform:uppercase;
 }
 #screen-admin .stat .v{
   font-size:25px;
-  font-weight:600;
+  font-weight:800;
   letter-spacing:-.6px;
   margin-top:6px;
   line-height:1.1;
@@ -142,9 +142,9 @@ body.dark-mode #screen-admin .iconbtn.solid{ background:var(--red); color:#fff; 
 #screen-admin .section-head h2{
   display:flex; align-items:center; gap:8px;
   font-size:12px;
-  font-weight:600;
+  font-weight:800;
   letter-spacing:.9px;
-  text-transform:none;
+  text-transform:uppercase;
   color:var(--muted);
 }
 #screen-admin .section-head h2::before{
@@ -169,7 +169,7 @@ body.dark-mode #screen-admin .iconbtn.solid{ background:var(--red); color:#fff; 
   padding:8px 14px;
   border-radius:12px;
   font-size:12.5px;
-  font-weight:600;
+  font-weight:700;
   transition:background .15s, color .15s, transform .1s;
 }
 #screen-admin #admin-main-tabs .chip:active{ transform:scale(.96); }
@@ -224,9 +224,9 @@ body.dark-mode #screen-admin .iconbtn.solid{ background:var(--red); color:#fff; 
 #screen-admin .field label,
 #screen-admin-notices .field label{
   font-size:11px;
-  font-weight:600;
+  font-weight:800;
   letter-spacing:.6px;
-  text-transform:none;
+  text-transform:uppercase;
   color:var(--muted);
 }
 #screen-admin .field input,

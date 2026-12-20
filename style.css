@@ -176,7 +176,7 @@ button,input,select,textarea{
 }
 .topbar h1{
   font-size:20px;
-  font-weight:600;
+  font-weight:800;
   margin:0;
   color:var(--ink);
   letter-spacing:-.2px
@@ -235,7 +235,7 @@ button,input,select,textarea{
 }
 .pill{
   font-size:11px;
-  font-weight:600;
+  font-weight:700;
   padding:3px 10px;
   border-radius:99px;
   border:1px solid;
@@ -297,7 +297,7 @@ button,input,select,textarea{
   border-radius:12px;
   padding:14px;
   font-size:14px;
-  font-weight:600;
+  font-weight:700;
   cursor:pointer;
   font-family:inherit
 }
@@ -308,7 +308,7 @@ button,input,select,textarea{
   border-radius:10px;
   cursor:pointer;
   font-family:inherit;
-  font-weight:600
+  font-weight:700
 }
 body.dark-mode .btn-ghost{
   background:#3A332F;
@@ -331,7 +331,7 @@ body.dark-mode .btn-ghost{
 .btn.line.strong{
   color:var(--ink);
   border:1.5px solid var(--ink);
-  font-weight:600
+  font-weight:800
 }
 .btn.sm{
   padding:10px;
@@ -406,7 +406,7 @@ body.dark-mode .btn-ghost{
   padding:7px 14px;
   border-radius:99px;
   font-size:12px;
-  font-weight:600;
+  font-weight:700;
   border:1px solid var(--line);
   background:var(--card);
   color:var(--muted);
@@ -506,7 +506,7 @@ body.no-chrome .screen{
   gap:3px;
   font-family:inherit;
   font-size:10px;
-  font-weight:600
+  font-weight:700
 }
 .navbtn.active{
   color:var(--red)
@@ -551,7 +551,7 @@ body.no-chrome .screen{
 }
 .hero .amt{
   font-size:32px;
-  font-weight:600;
+  font-weight:800;
   margin-top:4px;
   letter-spacing:-.5px
 }
@@ -571,7 +571,7 @@ body.no-chrome .screen{
 }
 .hero .split .v{
   font-size:15px;
-  font-weight:600;
+  font-weight:700;
   margin-top:2px
 }
 .statgrid{
@@ -589,7 +589,7 @@ body.no-chrome .screen{
 }
 .stat .v{
   font-size:14px;
-  font-weight:600;
+  font-weight:800;
   margin-top:3px
 }
 .qa{
@@ -609,7 +609,7 @@ body.no-chrome .screen{
   gap:7px;
   cursor:pointer;
   font-size:11.5px;
-  font-weight:600;
+  font-weight:700;
   color:var(--ink)
 }
 .qabtn .ic{
@@ -631,12 +631,12 @@ body.no-chrome .screen{
 .section-head h2{
   font-size:15px;
   margin:0;
-  font-weight:600
+  font-weight:800
 }
 .link{
   color:var(--red);
   font-size:13px;
-  font-weight:600;
+  font-weight:700;
   background:none;
   border:none;
   cursor:pointer;
@@ -654,7 +654,7 @@ body.no-chrome .screen{
   display:flex;
   align-items:center;
   justify-content:center;
-  font-weight:600;
+  font-weight:800;
   font-size:17px;
   flex-shrink:0
 }
@@ -672,7 +672,7 @@ body.no-chrome .screen{
   padding:8px;
   border-radius:9px;
   font-size:12px;
-  font-weight:600;
+  font-weight:700;
   color:var(--muted);
   cursor:pointer
 }
@@ -729,16 +729,16 @@ body.no-chrome .screen{
 }
 .trow.total{
   font-size:15px;
-  font-weight:600;
+  font-weight:800;
   color:var(--ink)
 }
 .trow.green{
   color:var(--green);
-  font-weight:600
+  font-weight:700
 }
 .trow.red{
   color:var(--red);
-  font-weight:600
+  font-weight:700
 }
 .splash{
   height:100%;
@@ -769,7 +769,7 @@ body.no-chrome .screen{
   margin:22px 0 4px;
   font-size:25px;
   color:var(--ink);
-  font-weight:600;
+  font-weight:800;
   letter-spacing:-.3px;
   opacity:0;
   animation:fadeUp .5s ease .35s forwards
@@ -824,7 +824,7 @@ body.no-chrome .screen{
 .login-wrap h1{
   text-align:center;
   font-size:21px;
-  font-weight:600;
+  font-weight:800;
   margin:0 0 4px
 }
 .login-wrap p{
@@ -857,7 +857,7 @@ body.no-chrome .screen{
   background:none;
   border:none;
   color:var(--red);
-  font-weight:600;
+  font-weight:800;
   text-decoration:underline;
   cursor:pointer;
   font-family:inherit;
@@ -878,7 +878,7 @@ body.no-chrome .screen{
   justify-content:center;
   gap:6px;
   font-size:12px;
-  font-weight:600;
+  font-weight:700;
   color:var(--muted);
   cursor:pointer;
   padding:6px
@@ -899,7 +899,7 @@ body.no-chrome .screen{
   background:none;
   border:none;
   color:var(--red);
-  font-weight:600;
+  font-weight:800;
   cursor:pointer;
   font-family:inherit;
   font-size:inherit;
@@ -916,7 +916,7 @@ body.no-chrome .screen{
   height:52px;
   text-align:center;
   font-size:20px;
-  font-weight:600;
+  font-weight:800;
   border:1.5px solid var(--line);
   border-radius:12px;
   background:#FDFCFB;
@@ -950,7 +950,7 @@ body.no-chrome .screen{
   background:none;
   border:none;
   color:var(--red);
-  font-weight:600;
+  font-weight:800;
   cursor:pointer;
   font-family:inherit;
   font-size:13px;
@@ -979,7 +979,7 @@ body.no-chrome .screen{
   padding:0 13px;
   font-family:inherit;
   font-size:12.5px;
-  font-weight:600;
+  font-weight:800;
   cursor:pointer
 }
 .verify-phone-btn:disabled{
@@ -998,14 +998,14 @@ body.no-chrome .screen{
 }
 .phone-verify-status.verified{
   color:var(--green);
-  font-weight:600
+  font-weight:700
 }
 .wa-otp-badge{
   display:inline-flex;
   align-items:center;
   gap:6px;
   color:var(--green);
-  font-weight:600
+  font-weight:800
 }
 .otp-timer{
   color:var(--muted);
@@ -1026,7 +1026,7 @@ body.no-chrome .screen{
 }
 .admin-userrow .name{
   font-size:14.5px;
-  font-weight:600
+  font-weight:800
 }
 .admin-userrow .desig{
   color:var(--muted);
@@ -1070,7 +1070,7 @@ body.no-chrome .screen{
   margin-bottom:5px
 }
 .barhead .name{
-  font-weight:600;
+  font-weight:700;
   color:#3a332f
 }
 .bartrack{
@@ -1118,7 +1118,7 @@ body.dark-mode .menurow .l{
 }
 .faq-item summary{
   font-size:13px;
-  font-weight:600;
+  font-weight:700;
   cursor:pointer;
   list-style:none;
   display:flex;
@@ -1132,7 +1132,7 @@ body.dark-mode .menurow .l{
 .faq-item summary::after{
   content:'+';
   font-size:16px;
-  font-weight:600;
+  font-weight:700;
   color:var(--muted);
   flex-shrink:0
 }
@@ -1163,7 +1163,7 @@ body.dark-mode .menurow .l{
   align-items:center;
   gap:5px;
   font-size:10.5px;
-  font-weight:600;
+  font-weight:700;
   color:var(--ink);
   cursor:pointer
 }
@@ -1206,7 +1206,7 @@ body.dark-mode .menurow .l{
 }
 .notif-item .t{
   font-size:13px;
-  font-weight:600
+  font-weight:700
 }
 .notif-item .d{
   font-size:12px;
@@ -1268,7 +1268,7 @@ body.dark-mode .menurow .l{
 }
 .tl-text{
   font-size:13px;
-  font-weight:600;
+  font-weight:700;
   margin-top:2px
 }
 .tl-sub{
@@ -1318,7 +1318,7 @@ body.dark-mode .menurow .l{
 .sheet h3{
   margin:0 0 14px;
   font-size:15px;
-  font-weight:600
+  font-weight:800
 }
 .sheet-opt{
   display:flex;
@@ -1344,7 +1344,7 @@ body.dark-mode .menurow .l{
 }
 .sheet-opt .t{
   font-size:13.5px;
-  font-weight:600
+  font-weight:700
 }
 .sheet-opt .s{
   font-size:11.5px;
@@ -1750,7 +1750,7 @@ body.dark-mode .deletewait-track{
 
 }
 #paywait-count{
-  font-weight:600;
+  font-weight:800;
   color:var(--ink)
 }
 .bizlogo-row{
@@ -1859,7 +1859,7 @@ body.ads-off .adblock-wrap,body.ads-off #anchor-ad-bar{
 }
 .plancard .pc-name{
   font-size:14px;
-  font-weight:600
+  font-weight:800
 }
 .plancard .pc-sub{
   font-size:11.5px;
@@ -1868,7 +1868,7 @@ body.ads-off .adblock-wrap,body.ads-off #anchor-ad-bar{
 }
 .plancard .pc-price{
   font-size:18px;
-  font-weight:600;
+  font-weight:800;
   color:var(--red)
 }
 .ads-off-card{
@@ -2618,13 +2618,13 @@ body.dark-mode .sendwait-track{
 }
 .legal-doc h1{
   font-size:20px;
-  font-weight:600;
+  font-weight:800;
   margin:0 0 6px;
   letter-spacing:-.3px
 }
 .legal-doc h2{
   font-size:14px;
-  font-weight:600;
+  font-weight:800;
   margin:22px 0 8px
 }
 .legal-doc p,.legal-doc li{
@@ -2658,7 +2658,7 @@ body.dark-mode .sendwait-track{
 .legal-doc .badge{
   display:inline-block;
   font-size:11px;
-  font-weight:600;
+  font-weight:700;
   padding:4px 10px;
   border-radius:99px;
   background:var(--blue-50);
@@ -2687,7 +2687,7 @@ body.dark-mode .sendwait-track{
 .rep-month-btn.active{
   color:var(--red);
   background:var(--red-50);
-  font-weight:600
+  font-weight:800
 }
 .rep-month-btn:focus-visible{
   outline:2px solid var(--red);
@@ -2771,7 +2771,7 @@ body.dark-mode .sendwait-track{
   }
   .sidebar .brand b{
     font-size:16px;
-    font-weight:600
+    font-weight:800
   }
   .bottomnav{
     position:static;
@@ -2809,7 +2809,7 @@ body.dark-mode .sendwait-track{
     gap:10px;
     margin:10px 0 6px;
     font-size:13.5px;
-    font-weight:600
+    font-weight:700
   }
   .fab::after{
     content:"Create New"
@@ -2852,7 +2852,7 @@ body.dark-mode .sendwait-track{
 }
 
 .item-head-hint{font-size:11px;color:var(--muted);line-height:1.4;margin-bottom:8px}
-.item-row.item-head{margin-bottom:4px;font-size:11px;font-weight:600;color:var(--muted)}
+.item-row.item-head{margin-bottom:4px;font-size:11px;font-weight:700;color:var(--muted)}
 .item-row.item-head .qty,.item-row.item-head .price{text-align:center}
 .item-row.item-head .rm-sp{width:23px;flex:none}
 
