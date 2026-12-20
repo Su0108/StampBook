@@ -467,13 +467,15 @@
       <div class="card" style="margin-bottom:14px;">
         <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Client Information</div>
         <div id="create-client-picker">
-          <div class="row">
-            <div class="field" style="margin-bottom:0;">
+          <select id="ci-client" style="display:none"></select>
+          <div class="row" style="align-items:flex-end">
+            <div class="field" style="margin-bottom:0;flex:1">
               <label>Select Client</label>
-              <select id="ci-client"></select>
+              <input id="ci-client-search" type="search" placeholder="Search by name or phone" autocomplete="off" oninput="ciSyncClientList()">
             </div>
-            <button class="btn ghost sm" style="width:auto;padding:0 14px;align-self:flex-end;height:41px;" onclick="showQuickAddClient()" id="create-addclient-btn"></button>
+            <button class="btn ghost sm" style="width:auto;padding:0 14px;height:44px;flex:none" onclick="showQuickAddClient()" id="create-addclient-btn"></button>
           </div>
+          <div id="ci-client-list" style="margin-top:8px;max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)"></div>
         </div>
         <div id="create-client-quickadd" style="display:none;margin-top:10px;">
           <div class="field"><input id="qc-name" placeholder="Client name *"></div>
@@ -633,7 +635,7 @@
           </div>
         </div>
         <div class="rep-month-scroll">
-          <div style="position:relative;height:180px;"><canvas id="rep-chart"></canvas></div>
+          <div style="position:relative;height:140px;"><canvas id="rep-chart"></canvas></div>
           <div id="rep-chart-labels" style="display:flex;justify-content:space-between;margin-top:10px;font-size:10.5px;color:var(--muted);"></div>
         </div>
         <div class="muted" style="font-size:10.5px;margin-top:12px;">Received per month, cancelled invoices excluded.</div>
@@ -1371,7 +1373,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="demo.js"></script>
 <script src="core.js?v=6"></script>
-<script src="app.js?v=24"></script>
+<<<<<<< HEAD
+<script src="app.js?v=25"></script>
+=======
+<script src="app.js?v=23"></script>
+>>>>>>> parent of ed3a3c3 (Chart callouts and grid)
 <script src="update.js"></script>
 <script src="extra.js"></script>
 <script src="getapp.js"></script>
