@@ -1315,7 +1315,7 @@ function renderAdminRevenueChart(data){
   const valEl = $('admin-rev-ins-val');
   if(!canvas) return;
   if(adminRevChartInstance){ adminRevChartInstance.destroy(); adminRevChartInstance=null; }
-  if(!data){ if(monthEl) monthEl.textContent='Hover chart'; if(valEl) valEl.textContent='--'; return; }
+  if(!data){ if(monthEl) monthEl.textContent='Select a month'; if(valEl) valEl.textContent='--'; return; }
   const itemRows = data.invoice_items || [];
   const invoicesComputed = (data.invoices || [])
   .map(r => mapInvoiceRow(r, itemRows.filter(it=>it.invoice_id===r.id)))
@@ -1338,7 +1338,7 @@ function renderAdminRevenueChart(data){
       return new Date(y, m-1, 1).toLocaleDateString('en-GB',{month:'short'});
     });
   const vals = monthKeys.map(k=>byMonth[k]||0);
-  if(vals.every(v=>v===0)){ if(monthEl) monthEl.textContent='Hover chart'; if(valEl) valEl.textContent='--'; return; }
+  if(vals.every(v=>v===0)){ if(monthEl) monthEl.textContent='Select a month'; if(valEl) valEl.textContent='--'; return; }
   const ctx = canvas.getContext('2d');
   const grad = ctx.createLinearGradient(0,0,0,140);
   grad.addColorStop(0,'rgba(6, 182, 212, 0.45)');
@@ -1381,7 +1381,7 @@ function renderAdminRevenueChart(data){
             external: function(context){
               const tm = context.tooltip;
               if(tm.opacity===0){
-                if(monthEl) monthEl.textContent='Hover chart';
+                if(monthEl) monthEl.textContent='Select a month';
                 if(valEl) valEl.textContent='--';
                 return;
               }
@@ -1418,7 +1418,7 @@ function renderAdminGatewayUsage(list){
   const notConnected = list.filter(u=>!u.active_gateway);
   el.innerHTML = `
 ${connected.map(u=>`<div class="listitem" style="cursor:default;">
-<div><div style="font-size:13px;font-weight:700;">${u.name}</div><div class="muted" style="font-size:11px;">${u.email}</div></div>
+<div><div style="font-size:13px;font-weight:600;">${u.name}</div><div class="muted" style="font-size:11px;">${u.email}</div></div>
 <span class="pill Paid">${names[u.active_gateway]||u.active_gateway}</span>
 </div>`).join('')}
 ${notConnected.length ? `<div class="muted" style="font-size:11.5px;margin-top:10px;">${notConnected.length} user(s) with no gateway connected</div>` : ''}
@@ -1599,7 +1599,7 @@ async function loadAdminPushPanel(){
   el.innerHTML = data.map(p=>{
     const who = p.audience==='user' ? 'One user' : (p.audience==='active' ? 'Active users' : 'All users');
     return `<div class="listitem" style="cursor:default; flex-direction:column; align-items:stretch;">
-<div style="font-size:13px;font-weight:700;">${pushEsc(p.title)}</div>
+<div style="font-size:13px;font-weight:600;">${pushEsc(p.title)}</div>
 <div class="muted" style="font-size:11.5px;margin-top:2px;white-space:pre-wrap;">${pushEsc(p.body)}</div>
 <div class="muted" style="font-size:11px;margin-top:4px;">${fmtDate(p.created_at)} · ${who} · ${p.success_count}/${p.device_count} delivered</div>
 </div>`;
@@ -1684,7 +1684,7 @@ function renderAdminTickets(){
   el.innerHTML = filtered.map(t=>`
 <div class="listitem" style="cursor:default; flex-direction:column; align-items:stretch;">
 <div class="top" style="display:flex; justify-content:space-between; gap:8px;">
-<div style="font-size:13.5px; font-weight:700;">${t.subject || '(no subject)'}</div>
+<div style="font-size:13.5px; font-weight:600;">${t.subject || '(no subject)'}</div>
 <span class="pill ${t.status==='resolved'?'Paid':'Overdue'}">${t.status==='resolved'?'Resolved':'Open'}</span>
 </div>
 <div class="muted" style="font-size:11.5px; margin-top:2px;">${t.user_name||''} \u00b7 ${t.user_email||''} \u00b7 ${fmtDate(t.created_at)}</div>
@@ -1731,7 +1731,7 @@ function renderAdminCrashes(){
   el.innerHTML = adminCrashCache.map(c=>`
 <div class="listitem" style="cursor:default; flex-direction:column; align-items:stretch; ${c.resolved?'opacity:.55;':''}">
 <div class="top" style="display:flex; justify-content:space-between; gap:8px;">
-<div style="font-size:13px; font-weight:700;">${(c.message||'Unknown error').slice(0,120)}</div>
+<div style="font-size:13px; font-weight:600;">${(c.message||'Unknown error').slice(0,120)}</div>
 <span class="pill ${c.resolved?'Paid':'Overdue'}">${c.resolved?'Resolved':'Open'}</span>
 </div>
 <div class="muted" style="font-size:11px; margin-top:2px;">${c.screen||'\u2014'} \u00b7 ${c.app_version||'\u2014'} \u00b7 ${fmtDate(c.created_at)}</div>
@@ -1814,7 +1814,7 @@ function renderAdminChurn(){
       const neverUsed = u.invoice_count === 0;
       return `<div class="listitem" style="cursor:default; flex-direction:column; align-items:stretch;">
 <div class="top" style="display:flex; justify-content:space-between; gap:8px;">
-<div style="font-size:13px; font-weight:700;">${u.name||'\u2014'}</div>
+<div style="font-size:13px; font-weight:600;">${u.name||'\u2014'}</div>
 <span class="pill ${neverUsed?'Draft':'Overdue'}">${neverUsed?'Never used':(d+'d inactive')}</span>
 </div>
 <div class="muted" style="font-size:11px; margin-top:2px;">${u.email||''} \u00b7 signed up ${fmtDate(u.created_at)} \u00b7 ${u.invoice_count||0} invoice${u.invoice_count===1?'':'s'}</div>
@@ -1846,7 +1846,7 @@ function renderAdminGatewayFailures(){
       const failRate = g.total_orders ? Math.round((g.failed/g.total_orders)*100) : 0;
       return `<div class="card" style="margin-bottom:10px;">
 <div style="display:flex; justify-content:space-between; align-items:center;">
-<div style="font-size:13.5px; font-weight:700;">${names[g.gateway]||g.gateway}</div>
+<div style="font-size:13.5px; font-weight:600;">${names[g.gateway]||g.gateway}</div>
 <span class="pill ${failRate>=20?'Overdue':(failRate>=5?'Partial':'Paid')}">${failRate}% failed</span>
 </div>
 <div class="muted" style="font-size:11px; margin-top:4px;">${g.total_orders} orders \u00b7 ${g.succeeded} succeeded \u00b7 ${g.failed} failed \u00b7 ${g.pending} pending</div>
@@ -1885,7 +1885,7 @@ function renderAdminSessions(){
       const whenText = never ? '' : `${online?'since':'logged out'} ${fmtDateTime(u.last_event_at)}`;
       return `<div class="listitem" style="cursor:pointer; flex-direction:column; align-items:stretch;" onclick="openAdminUserDetail('${u.id}')">
 <div class="top" style="display:flex; justify-content:space-between; gap:8px;">
-<div style="font-size:13px; font-weight:700;">${u.name||'\u2014'}</div>
+<div style="font-size:13px; font-weight:600;">${u.name||'\u2014'}</div>
 <span class="pill ${pillClass}">${pillText}</span>
 </div>
 <div class="muted" style="font-size:11px; margin-top:2px;">${u.email||''}${whenText?' \u00b7 '+whenText:''}</div>
@@ -1969,7 +1969,7 @@ function renderAdminUserDetail(){
 <div style="display:flex;align-items:center;gap:12px;">
 <div class="avatar">${(u.name||'?')[0]}</div>
 <div>
-<div style="font-size:16px;font-weight:800;">${u.name}</div>
+<div style="font-size:16px;font-weight:600;">${u.name}</div>
 <div class="muted" style="font-size:12px;">${u.designation||'\u2014'}</div>
 </div>
 </div>
@@ -1979,7 +1979,7 @@ function renderAdminUserDetail(){
 <div class="line" style="margin-top:6px;"><span class="pill ${u.role==='admin'?'Sent':'Paid'}">${u.role==='admin'?'Admin':'User'}</span>${u.is_active===false?' <span class="pill Overdue">Suspended</span>':''}</div>
 <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);">
 <div>
-<div style="font-size:13px;font-weight:700;">Ads</div>
+<div style="font-size:13px;font-weight:600;">Ads</div>
 <div class="muted" style="font-size:11px;margin-top:2px;">${u.ads_enabled===false?'Ads are off for this user':'Ads are shown to this user'}${u.ads_off_until && new Date(u.ads_off_until)>new Date() ? ' \\u00b7 paid off until '+fmtDate(u.ads_off_until) : ''}</div>
 </div>
 <label class="toggle-switch"><input type="checkbox" ${u.ads_enabled!==false?'checked':''} onchange="toggleUserAdsOn('${u.id}', this.checked)"><span class="slider"></span></label>
@@ -2030,22 +2030,22 @@ function renderAdminUserDetail(){
 <div style="margin-top:12px;">`;
   if(adminDetailTab==='clients'){
     html += d.clients.map(c=>`<div class="listitem" style="cursor:default;">
-<div><div style="font-size:13px;font-weight:700;">${c.name}</div><div class="muted" style="font-size:11px;">${c.phone||c.email||'\u2014'}</div></div>
+<div><div style="font-size:13px;font-weight:600;">${c.name}</div><div class="muted" style="font-size:11px;">${c.phone||c.email||'\u2014'}</div></div>
 </div>`).join('') || `<div class="empty">No clients</div>`;
   } else if(adminDetailTab==='invoices'){
     html += [...d.invoices].sort((a,b)=> new Date(b.date)-new Date(a.date)).map(inv=>{
         const cl = d.clients.find(c=>c.id===inv.clientId);
         return `<div class="listitem" style="cursor:default;">
-<div><div style="font-size:13px;font-weight:700;">${inv.id}</div><div class="muted" style="font-size:11px;">${cl?cl.name:'\u2014'} \u00b7 ${fmtDate(inv.date)}</div></div>
-<div style="text-align:right;"><div style="font-size:13px;font-weight:800;">${rupee(inv.total)}</div><span class="pill ${inv.status}">${inv.status}</span></div>
+<div><div style="font-size:13px;font-weight:600;">${inv.id}</div><div class="muted" style="font-size:11px;">${cl?cl.name:'\u2014'} \u00b7 ${fmtDate(inv.date)}</div></div>
+<div style="text-align:right;"><div style="font-size:13px;font-weight:600;">${rupee(inv.total)}</div><span class="pill ${inv.status}">${inv.status}</span></div>
 </div>`;
       }).join('') || `<div class="empty">No invoices</div>`;
   } else {
     html += [...d.payments].sort((a,b)=> new Date(b.date)-new Date(a.date)).map(p=>{
         const cl = d.clients.find(c=>c.id===p.clientId);
         return `<div class="listitem" style="cursor:default;">
-<div><div style="font-size:13px;font-weight:700;">${cl?cl.name:'\u2014'}</div><div class="muted" style="font-size:11px;">${fmtDate(p.date)} \u00b7 ${p.mode}${p.invoiceId?' \u00b7 '+p.invoiceId:''}</div></div>
-<div style="font-size:13px;font-weight:800;color:var(--green);">${rupee(p.amount)}</div>
+<div><div style="font-size:13px;font-weight:600;">${cl?cl.name:'\u2014'}</div><div class="muted" style="font-size:11px;">${fmtDate(p.date)} \u00b7 ${p.mode}${p.invoiceId?' \u00b7 '+p.invoiceId:''}</div></div>
+<div style="font-size:13px;font-weight:600;color:var(--green);">${rupee(p.amount)}</div>
 </div>`;
       }).join('') || `<div class="empty">No payments</div>`;
   }
@@ -2149,9 +2149,9 @@ function renderHome(){
   $('home-recent').innerHTML = recent.map(inv=>{
       const c = clientById(inv.clientId);
       return `<div class="listitem" onclick="openInvoice('${inv.id}')">
-<div><div style="font-size:14px;font-weight:700;">${inv.id}</div>
+<div><div style="font-size:14px;font-weight:600;">${inv.id}</div>
 <div class="muted" style="font-size:12px;">${c?c.name:''} · ${fmtDate(inv.date)}</div></div>
-<div style="text-align:right;"><div style="font-size:14px;font-weight:800;">${rupee(inv.total)}</div>
+<div style="text-align:right;"><div style="font-size:14px;font-weight:600;">${rupee(inv.total)}</div>
 <span class="pill ${inv.status}">${inv.status}</span></div></div>`;
     }).join('') || `<div class="empty">${ic('invoice',34)}No invoices yet</div>`;
 }
@@ -2171,10 +2171,10 @@ function renderInvoices(){
   $('invoices-list').innerHTML = list.map((inv,idx)=>{
       const c = clientById(inv.clientId);
       const card = `<div class="listitem" onclick="openInvoice('${inv.id}')">
-<div><div style="font-size:14px;font-weight:700;">${inv.id}</div>
+<div><div style="font-size:14px;font-weight:600;">${inv.id}</div>
 <div class="muted" style="font-size:12px;">${c?c.name:''}</div>
 <div class="muted" style="font-size:11px;margin-top:2px;">${fmtDate(inv.date)}</div></div>
-<div style="text-align:right;"><div style="font-size:14px;font-weight:800;">${rupee(inv.total)}</div>
+<div style="text-align:right;"><div style="font-size:14px;font-weight:600;">${rupee(inv.total)}</div>
 <span class="pill ${inv.status}">${inv.status}</span></div></div>`;
       const ad = (idx>0 && (idx+1)%4===0) ? adInFeedHtml('9512343683','-fb+5w+4e-db+86') : '';
       return card+ad;
@@ -2208,7 +2208,7 @@ function renderInvoiceDetail(){
   if(publicInvoiceView && publicActiveGateway && inv.stage!=='cancelled' && inv.due>0){
     if(publicActiveGateway === 'upi' && publicUpiClaimedAt){
       payHtml = `<div class="card" style="margin-top:14px;background:var(--amber-50,#FFF7E8);border-color:var(--amber-200,#F5D68C);">
-<div style="font-size:13px;font-weight:700;">${ic('bell',15)} Waiting for confirmation</div>
+<div style="font-size:13px;font-weight:600;">${ic('bell',15)} Waiting for confirmation</div>
 <div class="muted" style="font-size:12px;margin-top:4px;line-height:1.5;">You told us you paid ${rupee(inv.due)} on ${fmtDate(publicUpiClaimedAt)}. The business will verify and mark this invoice as paid shortly.</div>
 <button class="btn line" style="margin-top:10px;font-size:12px;" onclick="resetUpiClaim('${inv.id}')">Didn't actually pay yet? Pay again</button>
 </div>`;
@@ -2217,11 +2217,11 @@ function renderInvoiceDetail(){
       const _upi = (_bz && _bz.upi) ? String(_bz.upi).trim() : '';
       if(_upi && isMerchantUpiId(_upi)){
         payHtml = `<div class="card" id="upi-qr-card" style="margin-top:14px;text-align:center;">
-<div style="font-size:14px;font-weight:800;">Scan to Pay</div>
+<div style="font-size:14px;font-weight:600;">Scan to Pay</div>
 <div id="upi-qr-img" style="margin:12px auto 8px;width:200px;height:200px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;"><span class="muted" style="font-size:12px;">Loading QR…</span></div>
-<div style="font-size:20px;font-weight:800;">${rupee(inv.due)}</div>
+<div style="font-size:20px;font-weight:600;">${rupee(inv.due)}</div>
 <div class="muted" style="font-size:12px;margin-top:6px;">UPI ID</div>
-<div style="font-size:14px;font-weight:700;word-break:break-all;">${esc(_upi)}</div>
+<div style="font-size:14px;font-weight:600;word-break:break-all;">${esc(_upi)}</div>
 </div>
 <button class="btn" style="margin-top:14px;" onclick="openUpiConfirmFor('${inv.id}')">I've made the payment, confirm</button>`;
       }
@@ -2232,7 +2232,7 @@ function renderInvoiceDetail(){
   $('invoice-detail-body').innerHTML = `
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-<div><div style="font-size:17px;font-weight:800;">${inv.id}</div>
+<div><div style="font-size:17px;font-weight:600;">${inv.id}</div>
 <div class="muted" style="font-size:13px;margin-top:2px;">${c?c.name:''}</div></div>
 <span class="pill ${inv.status}">${inv.status}</span>
 </div>
@@ -2241,7 +2241,7 @@ function renderInvoiceDetail(){
 </div>
 <div style="border-top:1px dashed var(--line);margin-top:16px;padding-top:12px;">
 ${inv.lineItems.map(it=>`<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
-<span>${it.name} <span class="muted">×${it.qty}</span></span><span style="font-weight:700;">${rupee(it.qty*it.price)}</span></div>`).join('')}
+<span>${it.name} <span class="muted">×${it.qty}</span></span><span style="font-weight:600;">${rupee(it.qty*it.price)}</span></div>`).join('')}
 </div>
 <div class="totalsbox">
 <div class="trow"><span>Subtotal</span><span>${rupee(inv.subtotal)}</span></div>
@@ -2314,7 +2314,7 @@ async function loadUpiClaimBanner(invId){
     const stillThere = $('upi-claim-banner');
     if(!stillThere) return;
     stillThere.innerHTML = `<div class="card" style="margin-top:14px;background:var(--amber-50,#FFF7E8);border-color:var(--amber-200,#F5D68C);">
-<div style="font-size:13px;font-weight:700;">${ic('bell',15)} Client says they paid</div>
+<div style="font-size:13px;font-weight:600;">${ic('bell',15)} Client says they paid</div>
 <div class="muted" style="font-size:12px;margin-top:4px;">Marked as paid via UPI on ${fmtDate(data.claimed_at)}. Check your account: did the money arrive?</div>
 <div style="display:flex;gap:8px;margin-top:10px;">
 <button class="btn" style="flex:1;margin:0;" onclick="prefillPayment('${invId}', (invoices.find(i=>i.id==='${invId}')||{}).clientId)">Yes, add payment</button>
@@ -3216,9 +3216,9 @@ function renderClients(){
       const s = clientStats(c.id);
       const card = `<div class="listitem" onclick="openClient('${c.id}')">
 <div style="display:flex;align-items:center;gap:12px;"><div class="avatar" style="width:38px;height:38px;font-size:14px;">${c.name[0]}</div>
-<div><div style="font-size:14px;font-weight:700;">${c.name}</div>
+<div><div style="font-size:14px;font-weight:600;">${c.name}</div>
 <div class="muted" style="font-size:12px;">${c.phone||''}</div></div></div>
-<div style="text-align:right;font-size:12px;color:${s.due>0?'var(--red)':'var(--muted)'};font-weight:700;">${s.due>0?'Due '+rupee(s.due):'Settled'}</div>
+<div style="text-align:right;font-size:12px;color:${s.due>0?'var(--red)':'var(--muted)'};font-weight:600;">${s.due>0?'Due '+rupee(s.due):'Settled'}</div>
 </div>`;
       const ad = (idx>0 && (idx+1)%4===0) ? adInFeedHtml('5573098675','-fb+5w+4e-db+86') : '';
       return card+ad;
@@ -3343,7 +3343,7 @@ function renderClientDetail(){
 <div style="display:flex;align-items:center;gap:12px;">
 <div class="avatar">${c.name[0]}</div>
 <div>
-<div style="font-size:16px;font-weight:800;">${c.name}</div>
+<div style="font-size:16px;font-weight:600;">${c.name}</div>
 <div class="muted row-icon" style="font-size:12px;">${ic('phone',13)} ${c.phone||'—'}</div>
 <div class="muted row-icon" style="font-size:12px;">${ic('mail',13)} ${c.email||'—'}</div>
 <div class="muted row-icon" style="font-size:12px;">${ic('location',13)} ${c.address||'—'}</div>
@@ -3363,14 +3363,14 @@ function renderClientDetail(){
 <div style="margin-top:12px;">`;
   if(clientTab==='invoices'){
     body += s.invoices.map(inv=>`<div class="listitem" onclick="openInvoice('${inv.id}')">
-<div><div style="font-size:13px;font-weight:700;">${inv.id}</div><div class="muted" style="font-size:11px;">${fmtDate(inv.date)}</div></div>
-<div style="text-align:right;"><div style="font-size:13px;font-weight:800;">${rupee(inv.total)}</div><span class="pill ${inv.status}">${inv.status}</span></div>
+<div><div style="font-size:13px;font-weight:600;">${inv.id}</div><div class="muted" style="font-size:11px;">${fmtDate(inv.date)}</div></div>
+<div style="text-align:right;"><div style="font-size:13px;font-weight:600;">${rupee(inv.total)}</div><span class="pill ${inv.status}">${inv.status}</span></div>
 </div>`).join('') || `<div class="empty">No invoices yet</div>`;
   } else if(clientTab==='payments'){
     const cp = payments.filter(p=>p.clientId===c.id);
     body += cp.map(p=>`<div class="listitem" style="cursor:default;">
-<div><div style="font-size:13px;font-weight:700;">${p.invoiceId||'—'}</div><div class="muted" style="font-size:11px;">${fmtDate(p.date)} · ${p.mode}</div></div>
-<div style="font-size:13px;font-weight:800;color:var(--green);">${rupee(p.amount)}</div>
+<div><div style="font-size:13px;font-weight:600;">${p.invoiceId||'—'}</div><div class="muted" style="font-size:11px;">${fmtDate(p.date)} · ${p.mode}</div></div>
+<div style="font-size:13px;font-weight:600;color:var(--green);">${rupee(p.amount)}</div>
 </div>`).join('') || `<div class="empty">No payments yet</div>`;
   } else {
     body += `<div class="card">
@@ -3395,9 +3395,9 @@ function renderPayments(){
   $('payments-list').innerHTML = list.map(p=>{
       const c = clientById(p.clientId);
       return `<div class="listitem" style="cursor:default;">
-<div><div style="font-size:13px;font-weight:700;">${c?c.name:''}</div>
+<div><div style="font-size:13px;font-weight:600;">${c?c.name:''}</div>
 <div class="muted" style="font-size:11px;">${fmtDate(p.date)} · ${p.mode}${p.invoiceId?' · '+p.invoiceId:''}</div></div>
-<div style="font-size:14px;font-weight:800;color:var(--green);">${rupee(p.amount)}</div>
+<div style="font-size:14px;font-weight:600;color:var(--green);">${rupee(p.amount)}</div>
 </div>`;
     }).join('') || `<div class="empty">${ic('wallet',34)}No payments recorded</div>`;
   pushStaticAdOnce('ins-payments-banner');
@@ -3588,7 +3588,7 @@ function renderRepFlowChart(monthKeys, monthLabels, monthNames, vals){
             external: function(context){
               const tm = context.tooltip;
               if(tm.opacity===0){
-                if(monthEl) monthEl.textContent='Hover chart';
+                if(monthEl) monthEl.textContent='Select a month';
                 if(recvEl) recvEl.textContent='₹0';
                 return;
               }
@@ -3650,13 +3650,13 @@ function renderMonthlyPayments(monthKey){
   detailsEl.innerHTML = `
 <div style="border-top:1px solid var(--line);padding-top:11px;">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;">
-<div><div style="font-size:13px;font-weight:800;">${label} payments</div><div class="muted" style="font-size:11px;">${monthPayments.length} payment(s) · ${rupee(total)} total</div></div>
+<div><div style="font-size:13px;font-weight:600;">${label} payments</div><div class="muted" style="font-size:11px;">${monthPayments.length} payment(s) · ${rupee(total)} total</div></div>
 <button class="link" type="button" data-close-month>Close</button>
 </div>
 ${monthPayments.map(p=>{
       const clientName=(clientById(p.clientId)||{}).name||'Client';
       const meta=[fmtDate(p.date),p.mode,p.invoiceId].filter(Boolean).map(escapeText).join(' · ');
-      return `<div class="listitem"><div><div style="font-size:13px;font-weight:700;">${escapeText(clientName)}</div><div class="muted" style="font-size:11px;">${meta}</div></div><div style="font-size:13px;font-weight:800;color:var(--green);">${rupee(p.amount)}</div></div>`;
+      return `<div class="listitem"><div><div style="font-size:13px;font-weight:600;">${escapeText(clientName)}</div><div class="muted" style="font-size:11px;">${meta}</div></div><div style="font-size:13px;font-weight:600;color:var(--green);">${rupee(p.amount)}</div></div>`;
     }).join('') || `<div class="muted" style="font-size:12px;padding:12px 2px;">No payments recorded in this month.</div>`}
 </div>
 `;
@@ -3797,7 +3797,7 @@ function openLogoCropper(file){
       ov.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:100000;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;';
       ov.innerHTML =
         '<div style="background:#fff;border-radius:18px;padding:18px;width:'+(SIZE+36)+'px;max-width:100%;text-align:center;box-sizing:border-box;">'
-        +'<div style="font-weight:700;font-size:16px;margin-bottom:4px;color:#222;">Adjust logo</div>'
+        +'<div style="font-weight:600;font-size:16px;margin-bottom:4px;color:#222;">Adjust logo</div>'
         +'<div style="font-size:12px;color:#777;margin-bottom:12px;line-height:1.4;">Drag to move and use the slider to zoom. The circle shows how it will look on your invoice.</div>'
         +'<div class="lc-box" style="width:'+SIZE+'px;height:'+SIZE+'px;margin:0 auto;touch-action:none;border-radius:12px;overflow:hidden;"><canvas class="lc-cv" style="width:'+SIZE+'px;height:'+SIZE+'px;display:block;"></canvas></div>'
         +'<input class="lc-zoom" type="range" min="0" max="100" step="0.5" value="0" style="width:100%;margin:14px 0 12px;">'
@@ -4232,11 +4232,11 @@ async function loadMyTickets(){
   if(!el || !currentAuth) return;
   const { data, error } = await sb.from('support_tickets').select('*').eq('user_id', currentAuth.id).order('created_at', { ascending:false }).limit(10);
   if(error || !data || !data.length){ el.innerHTML = ''; return; }
-  el.innerHTML = `<div style="font-size:14px;font-weight:800;margin:22px 0 10px;">My Support Requests</div>` +
+  el.innerHTML = `<div style="font-size:14px;font-weight:600;margin:22px 0 10px;">My Support Requests</div>` +
   data.map(t=>`
 <div class="listitem" style="cursor:default; flex-direction:column; align-items:stretch;">
 <div class="top" style="display:flex; justify-content:space-between; gap:8px;">
-<div style="font-size:13px;font-weight:700;">${t.subject}</div>
+<div style="font-size:13px;font-weight:600;">${t.subject}</div>
 <span class="pill ${t.status==='resolved'?'Paid':'Overdue'}">${t.status==='resolved'?'Resolved':'Open'}</span>
 </div>
 <div class="muted" style="font-size:11px;margin-top:2px;">${fmtDate(t.created_at)}</div>
@@ -4528,7 +4528,7 @@ function renderOtpScreen(){
   const isRegister = otpContext.purpose==='register-email';
   $('otp-title').textContent = isRegister ? 'Verify your email' : 'Enter login code';
   $('otp-subtitle').innerHTML =
-  'Enter the 6-digit code sent to <span style="color:var(--ink);font-weight:700;">'+esc(otpContext.email)+'</span>';
+  'Enter the 6-digit code sent to <span style="color:var(--ink);font-weight:600;">'+esc(otpContext.email)+'</span>';
   $('otp-devnote').textContent = '';
   clearOtpInputs();
   setupOtpInputBehavior();

@@ -32,11 +32,12 @@
 <meta name="theme-color" content="#C0392B">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <link rel="icon" id="app-favicon" href="" />
-<link rel="stylesheet" href="style.min.css?v=4">
+<link rel="stylesheet" href="style.min.css?v=5">
 <link rel="stylesheet" href="hero-premium.css?v=1">
 <link rel="stylesheet" href="admin-modern.css?v=1">
 <link rel="stylesheet" href="admin-premium.css?v=1">
 <link rel="stylesheet" href="admin-premium2.css?v=1">
+<link rel="stylesheet" href="unslop.css?v=1">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"StampBook","applicationCategory":"BusinessApplication","operatingSystem":"Android, Web","description":"Free billing and invoicing app for Indian freelancers, shops and small businesses.","url":"https://stampbook.shop/","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@type":"Organization","name":"Mandal Industries","url":"https://stampbook.shop/"}}</script>
 </head>
@@ -71,7 +72,7 @@
   <div class="screen" id="screen-login">
     <div class="login-wrap">
       <div class="logo-wrap"><img src="" id="login-logo-img" alt="StampBook" /></div>
-      <h1>Welcome back</h1>
+      <h1>Log in</h1>
       <p>Login with your email address</p>
       <div class="auth-error" id="login-error"></div>
       <div class="field">
@@ -162,7 +163,7 @@
     <div class="login-wrap">
       <div class="logo-wrap"><img src="" id="otp-logo-img" alt="StampBook" /></div>
       <h1 id="otp-title">Verify your email</h1>
-      <p id="otp-subtitle">Enter the 6-digit code sent to <span id="otp-email-label" style="color:var(--ink);font-weight:700;"></span></p>
+      <p id="otp-subtitle">Enter the 6-digit code sent to <span id="otp-email-label" style="color:var(--ink);font-weight:600;"></span></p>
       <div class="auth-error" id="otp-error"></div>
       <div class="otp-boxes" id="otp-boxes">
         <input class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]*">
@@ -214,12 +215,12 @@
       <div class="card" style="background:#0d121c;border:1px solid rgba(255,255,255,0.07);position:relative;overflow:hidden;">
         <div id="admin-rev-inspector" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <div>
-            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#64748b;">Selected Month</div>
-            <div id="admin-rev-ins-month" style="font-size:14px;font-weight:700;color:#f8fafc;font-family:inherit;">Hover chart</div>
+            <div style="font-size:10px;font-weight:600;text-transform:none;color:#64748b;">Selected Month</div>
+            <div id="admin-rev-ins-month" style="font-size:14px;font-weight:600;color:#f8fafc;font-family:inherit;">Select a month</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#64748b;">Revenue</div>
-            <div id="admin-rev-ins-val" style="font-size:14px;font-weight:700;color:#06b6d4;font-family:inherit;">--</div>
+            <div style="font-size:10px;font-weight:600;text-transform:none;color:#64748b;">Revenue</div>
+            <div id="admin-rev-ins-val" style="font-size:14px;font-weight:600;color:#06b6d4;font-family:inherit;">--</div>
           </div>
         </div>
         <div style="position:relative;height:140px;width:100%;">
@@ -261,7 +262,7 @@
         </div>
 
         <div class="card" style="margin-top:14px;">
-          <div style="font-size:14px;font-weight:800;margin-bottom:4px;">Payment Gateway Settings</div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px;">Payment Gateway Settings</div>
           <div class="muted" style="font-size:12px;margin-bottom:10px;line-height:1.5;">The platform's own Razorpay account, used to charge users for turning off ads. This is separate from each business's own Razorpay keys under Business Settings.</div>
           <div class="field"><label>Razorpay Key ID</label><input id="ads-rp-keyid" placeholder="e.g. rzp_live_xxxxxxxxxxxx"></div>
           <div class="field"><label>Razorpay Key Secret</label><input id="ads-rp-secret" type="password" placeholder="Key Secret from Razorpay dashboard"></div>
@@ -307,7 +308,7 @@
           <div id="admin-push-result" class="muted" style="font-size:11.5px;margin-bottom:8px;"></div>
           <button class="btn" id="admin-push-btn" onclick="doAdminPush()">Send Push Notification</button>
         </div>
-        <div style="font-size:13px;font-weight:800;margin:16px 0 8px;">Recent Push Notifications</div>
+        <div style="font-size:13px;font-weight:600;margin:16px 0 8px;">Recent Push Notifications</div>
         <div id="admin-push-history"></div>
       </div>
 
@@ -398,7 +399,7 @@
       <div class="row-icon" style="gap:10px;">
         <img id="home-logo-img" src="" alt="StampBook" style="width:34px;height:34px;object-fit:contain;flex:none;" />
         <div>
-          <div class="muted" style="font-size:12.5px;">Welcome back</div>
+          <div class="muted" style="font-size:12.5px;">Overview</div>
           <h1 id="home-username">Subhadip Mandal</h1>
         </div>
       </div>
@@ -464,7 +465,7 @@
     <div class="topbar"><div class="backrow"><div class="iconbtn" onclick="goto('home')" id="create-back"></div><h1>Create Invoice</h1></div></div>
     <div class="px">
       <div class="card" style="margin-bottom:14px;">
-        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Client Information</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Client Information</div>
         <div id="create-client-picker">
           <div class="row">
             <div class="field" style="margin-bottom:0;">
@@ -486,7 +487,7 @@
       </div>
 
       <div class="card" style="margin-bottom:14px;">
-        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Invoice Details</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Invoice Details</div>
         <div class="row">
           <div class="field"><label>Invoice Date</label><input type="date" id="ci-date"></div>
           <div class="field"><label>Due Date</label><input type="date" id="ci-duedate"></div>
@@ -495,7 +496,7 @@
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <div style="font-size:13px;font-weight:700;">Items / Services</div>
+          <div style="font-size:13px;font-weight:600;">Items / Services</div>
           <button class="link" onclick="addItemRow()" id="additem-btn"></button>
         </div>
         <div id="ci-items"></div>
@@ -610,7 +611,7 @@
         <div class="stat"><div class="muted" style="font-size:11px;">Overdue</div><div class="v" style="color:var(--red)" id="rep-overduecount">0</div></div>
       </div>
       <div class="card" style="margin-bottom:16px;">
-        <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Revenue by Date Range</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:10px;">Revenue by Date Range</div>
         <div class="row" style="margin-bottom:10px;">
           <div class="field" style="margin-bottom:0;"><label>From</label><input type="date" id="rep-range-from" onchange="calcRangeRevenue()"></div>
           <div class="field" style="margin-bottom:0;"><label>To</label><input type="date" id="rep-range-to" onchange="calcRangeRevenue()"></div>
@@ -623,12 +624,12 @@
       <div class="card" style="margin-bottom:16px;">
         <div id="rep-chart-inspector" style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;">
           <div>
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);">Selected Month</div>
-            <div id="rep-chart-ins-month" style="font-size:22px;font-weight:800;color:var(--ink);margin-top:2px;">Hover chart</div>
+            <div style="font-size:11px;font-weight:600;text-transform:none;color:var(--muted);">Selected Month</div>
+            <div id="rep-chart-ins-month" style="font-size:22px;font-weight:600;color:var(--ink);margin-top:2px;">Select a month</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);">Revenue</div>
-            <div id="rep-chart-ins-received" style="font-size:22px;font-weight:800;color:var(--red);margin-top:2px;">₹0</div>
+            <div style="font-size:11px;font-weight:600;text-transform:none;color:var(--muted);">Revenue</div>
+            <div id="rep-chart-ins-received" style="font-size:22px;font-weight:600;color:var(--red);margin-top:2px;">₹0</div>
           </div>
         </div>
         <div class="rep-month-scroll">
@@ -640,11 +641,11 @@
       </div>
       <div class="card" style="margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div><div style="font-size:13px;font-weight:700;">Expenses</div><div class="muted" style="font-size:11.5px;margin-top:2px;" id="rep-expense-total">₹0 total</div></div>
+          <div><div style="font-size:13px;font-weight:600;">Expenses</div><div class="muted" style="font-size:11.5px;margin-top:2px;" id="rep-expense-total">₹0 total</div></div>
           <button class="link" onclick="goto('addexpense')" id="rep-add-expense"></button>
         </div>
       </div>
-      <div style="font-size:14px;font-weight:800;margin-bottom:10px;" id="rep-top-title">Top Clients</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px;" id="rep-top-title">Top Clients</div>
       <div id="rep-top"></div>
       <div class="adblock-wrap" style="margin-top:14px;">
         <div class="muted" style="font-size:10.5px;text-align:center;margin-bottom:4px;letter-spacing:.3px;">Advertisement</div>
@@ -669,7 +670,7 @@
     <div class="topbar"><h1>Profile</h1></div>
     <div class="px" style="display:flex;flex-direction:column;align-items:center;">
       <div class="avatar" style="width:80px;height:80px;font-size:28px;" id="profile-avatar">S</div>
-      <div style="font-size:16px;font-weight:800;margin-top:10px;" id="profile-name">Subhadip Mandal</div>
+      <div style="font-size:16px;font-weight:600;margin-top:10px;" id="profile-name">Subhadip Mandal</div>
       <div class="muted" style="font-size:12px;" id="profile-designation">Graphic Designer</div>
     </div>
     <div class="px" style="margin-top:18px;">
@@ -753,7 +754,7 @@
       <div class="card" style="margin-top:22px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
           <div>
-            <div style="font-size:14px;font-weight:800;">UPI New Rule (MDR)</div>
+            <div style="font-size:14px;font-weight:600;">UPI New Rule (MDR)</div>
             <div class="muted" style="font-size:11px;margin-top:2px;" id="biz-mdr-status">Off</div>
           </div>
           <label class="toggle-switch">
@@ -768,7 +769,7 @@
 
       <div class="card" style="margin-top:16px;">
         <div style="display:flex;align-items:center;justify-content:space-between;">
-          <div style="font-size:14px;font-weight:800;">Online Payments</div>
+          <div style="font-size:14px;font-weight:600;">Online Payments</div>
           <span class="pill" id="cf-status-pill" style="border-color:var(--line);">Not connected</span>
         </div>
         <div class="muted" style="font-size:12px;margin-top:4px;line-height:1.5;">Let clients pay your invoices online. Your own gateway account, your own money — StampBook never touches the funds. Choose Razorpay or your UPI ID.</div>
@@ -807,7 +808,7 @@
     <div class="topbar"><div class="backrow"><div class="iconbtn" onclick="goto('profile')" id="ads-back"></div><h1>Turn Off Ads</h1></div></div>
     <div class="px">
       <div id="ads-currently-off-card" style="display:none;" class="ads-off-card">
-        <div style="font-size:14px;font-weight:800;">Ads are currently off for your account</div>
+        <div style="font-size:14px;font-weight:600;">Ads are currently off for your account</div>
         <div class="muted" style="font-size:12px;margin-top:4px;" id="ads-off-until-text"></div>
         <button class="btn" style="margin-top:12px;display:none;" id="ads-off-download-btn" onclick="downloadAdsInvoice()">Download Invoice</button>
       </div>
@@ -816,7 +817,7 @@
       <div class="auth-error" id="ads-purchase-error"></div>
       <button class="btn" style="margin-top:14px;" id="ads-pay-btn" onclick="payForAdsRemoval()" disabled>Select a plan</button>
       <div id="ads-success-card" style="display:none;margin-top:16px;" class="ads-off-card">
-        <div style="font-size:14px;font-weight:800;">Ads turned off</div>
+        <div style="font-size:14px;font-weight:600;">Ads turned off</div>
         <div class="muted" style="font-size:12px;margin-top:4px;">A confirmation email has been sent to you.</div>
         <button class="btn" style="margin-top:12px;" onclick="downloadAdsInvoice()">Download Invoice</button>
       </div>
@@ -833,7 +834,7 @@
   <div class="screen" id="screen-notification-settings">
     <div class="topbar"><div class="backrow"><div class="iconbtn" onclick="goto('profile')" id="notifsettings-back"></div><h1>Notification Settings</h1></div></div>
     <div class="px">
-      <div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;margin:4px 0 8px;">Payments</div>
+      <div class="muted" style="font-size:11px;text-transform:none;font-weight:600;margin:4px 0 8px;">Payments</div>
       <div class="menurow">
         <span class="l" style="gap:12px;"><span class="notif-badge" id="notifpref-icon-paymentReminders"></span> Payment Reminders</span>
         <label class="toggle-switch"><input type="checkbox" id="notifpref-paymentReminders" onchange="toggleNotifPref('paymentReminders', this.checked)"><span class="slider"></span></label>
@@ -847,7 +848,7 @@
         <label class="toggle-switch"><input type="checkbox" id="notifpref-paymentOverdue" onchange="toggleNotifPref('paymentOverdue', this.checked)"><span class="slider"></span></label>
       </div>
       <div class="muted" style="font-size:11px;line-height:1.5;margin-bottom:20px;">These switches control in-app notifications only.</div>
-      <div class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;margin:4px 0 8px;">Account &amp; Security</div>
+      <div class="muted" style="font-size:11px;text-transform:none;font-weight:600;margin:4px 0 8px;">Account &amp; Security</div>
       <div class="menurow">
         <span class="l" style="gap:12px;"><span class="notif-badge" id="notifpref-icon-loginSecurity"></span> Login &amp; Security Alerts</span>
         <label class="toggle-switch"><input type="checkbox" id="notifpref-loginSecurity" onchange="toggleNotifPref('loginSecurity', this.checked)"><span class="slider"></span></label>
@@ -864,7 +865,7 @@
     <div class="topbar"><div class="backrow"><div class="iconbtn" onclick="goto('profile')" id="help-back"></div><h1>Help &amp; Support</h1></div></div>
     <div class="px">
       <div class="card" style="margin-bottom:16px;">
-        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">Need a hand?</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Need a hand?</div>
         <div class="muted" style="font-size:12px;line-height:1.5;">Reach out to us any time — we usually reply within a few hours.</div>
       </div>
       <a class="menurow" href="mailto:stampbook03@gmail.com" style="text-decoration:none;">
@@ -877,7 +878,7 @@
         <span class="l" id="help-call"></span><span class="muted" id="help-chev3"></span>
       </a>
 
-      <div class="guest-hide" style="font-size:14px;font-weight:800;margin:22px 0 10px;">Contact Support</div>
+      <div class="guest-hide" style="font-size:14px;font-weight:600;margin:22px 0 10px;">Contact Support</div>
       <div class="card guest-hide" style="margin-bottom:8px;">
         <div class="field" style="margin-bottom:8px;"><input id="support-ticket-subject" placeholder="Subject"></div>
         <div class="field" style="margin-bottom:8px;"><textarea id="support-ticket-message" rows="4" placeholder="Describe your issue or question..."></textarea></div>
@@ -886,7 +887,7 @@
       </div>
       <div id="my-tickets-list"></div>
 
-      <div style="font-size:14px;font-weight:800;margin:22px 0 10px;">About StampBook</div>
+      <div style="font-size:14px;font-weight:600;margin:22px 0 10px;">About StampBook</div>
       <div class="menurow" onclick="goto('features')"><span class="l" id="help-features"></span><span class="muted" id="help-chevA"></span></div>
       <div class="menurow" onclick="goto('pricing')"><span class="l" id="help-pricing"></span><span class="muted" id="help-chevB"></span></div>
       <div class="menurow" onclick="goto('about')"><span class="l" id="help-about"></span><span class="muted" id="help-chevC"></span></div>
@@ -894,16 +895,16 @@
       <div class="menurow" onclick="goto('who')"><span class="l" id="help-who"></span><span class="muted help-chev"></span></div>
 
 
-      <div style="font-size:14px;font-weight:800;margin:22px 0 10px;">Free tools</div>
+      <div style="font-size:14px;font-weight:600;margin:22px 0 10px;">Free tools</div>
       <a class="menurow" href="https://stampbook.shop/gst-calculator.html" target="_blank" rel="noopener" style="text-decoration:none;"><span class="l" id="help-gst"></span><span class="muted help-chev"></span></a>
       <a class="menurow" href="https://stampbook.shop/qr-code-generator.html" target="_blank" rel="noopener" style="text-decoration:none;"><span class="l" id="help-qr"></span><span class="muted help-chev"></span></a>
 
-      <div style="font-size:14px;font-weight:800;margin:22px 0 10px;">Guides for small business owners</div>
+      <div style="font-size:14px;font-weight:600;margin:22px 0 10px;">Guides for small business owners</div>
       <a class="menurow" href="https://stampbook.shop/blog/gst-invoice-format-india.html" target="_blank" rel="noopener" style="text-decoration:none;"><span class="l" id="help-g1"></span><span class="muted help-chev"></span></a>
       <a class="menurow" href="https://stampbook.shop/blog/how-to-create-professional-invoice.html" target="_blank" rel="noopener" style="text-decoration:none;"><span class="l" id="help-g2"></span><span class="muted help-chev"></span></a>
       <a class="menurow" href="https://stampbook.shop/blog/invoice-payment-terms-explained.html" target="_blank" rel="noopener" style="text-decoration:none;"><span class="l" id="help-g3"></span><span class="muted help-chev"></span></a>
 
-      <div style="font-size:14px;font-weight:800;margin:22px 0 10px;">Legal</div>
+      <div style="font-size:14px;font-weight:600;margin:22px 0 10px;">Legal</div>
       <div class="menurow" onclick="goto('terms')">
         <span class="l" id="help-terms"></span><span class="muted" id="help-chev4"></span>
       </div>
@@ -915,7 +916,7 @@
       </div>
       <div class="menurow" onclick="goto('disclaimer')"><span class="l" id="help-disc"></span><span class="muted help-chev"></span></div>
 
-      <div style="font-size:14px;font-weight:800;margin:22px 0 10px;">Frequently Asked Questions</div>
+      <div style="font-size:14px;font-weight:600;margin:22px 0 10px;">Frequently Asked Questions</div>
       <div id="help-faq"></div>
     </div>
   </div>
@@ -1370,7 +1371,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="demo.js"></script>
 <script src="core.js?v=6"></script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 <script src="update.js"></script>
 <script src="extra.js"></script>
 <script src="getapp.js"></script>

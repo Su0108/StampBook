@@ -19,9 +19,9 @@ body.dark-mode #screen-admin, body.dark-mode #screen-admin-user-detail, body.dar
 }
 #adm-hero::after{ content:""; position:absolute; right:-40px; top:-40px; width:160px; height:160px; border-radius:50%;
   background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%); }
-#adm-hero .hi{ font-size:12px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; opacity:.78; display:flex; align-items:center; gap:7px; }
+#adm-hero .hi{ font-size:12px; font-weight:600; letter-spacing:.8px; text-transform:none; opacity:.78; display:flex; align-items:center; gap:7px; }
 #adm-hero .live{ width:8px; height:8px; border-radius:50%; background:#2fd38b; animation:pmPulse 1.8s infinite; }
-#adm-hero .nm{ font-size:24px; font-weight:800; letter-spacing:-.5px; margin-top:6px; }
+#adm-hero .nm{ font-size:24px; font-weight:600; letter-spacing:-.5px; margin-top:6px; }
 #adm-hero .dt{ font-size:12px; opacity:.7; margin-top:2px; }
 
 /* ---------- Quick actions ---------- */
@@ -36,7 +36,7 @@ body.dark-mode #screen-admin, body.dark-mode #screen-admin-user-detail, body.dar
 #adm-quick .pmqa i{ display:grid; place-items:center; width:40px; height:40px; margin:0 auto 7px; border-radius:14px; color:#fff;
   background:linear-gradient(135deg,var(--c1,#c0392b),var(--c2,#9c2c1f)); box-shadow:0 10px 18px -10px var(--c1,#c0392b); }
 #adm-quick .pmqa svg{ width:20px; height:20px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-#adm-quick .pmqa span{ display:block; font-size:11.5px; font-weight:700; }
+#adm-quick .pmqa span{ display:block; font-size:11.5px; font-weight:600; }
 
 /* ---------- KPI cards ---------- */
 #screen-admin .stat{ transition:transform .15s, box-shadow .2s; animation:pmUp .5s both; border:1px solid var(--line); }
@@ -71,7 +71,7 @@ body.dark-mode #screen-admin, body.dark-mode #screen-admin-user-detail, body.dar
 }
 #screen-admin #admin-main-tabs .chip svg{ width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 #screen-admin #admin-main-tabs .chip .bd{
-  min-width:19px; height:19px; padding:0 6px; border-radius:10px; font-size:10.5px; font-weight:800; display:inline-grid; place-items:center;
+  min-width:19px; height:19px; padding:0 6px; border-radius:10px; font-size:10.5px; font-weight:600; display:inline-grid; place-items:center;
   background:var(--red-50); color:var(--red);
 }
 #screen-admin #admin-main-tabs .chip.active .bd{ background:rgba(255,255,255,.25); color:#fff; }
@@ -92,12 +92,12 @@ body.dark-mode #screen-admin, body.dark-mode #screen-admin-user-detail, body.dar
 #screen-admin .listitem, #screen-admin .admin-userrow{
   border:1px solid var(--line); border-radius:18px; box-shadow:var(--adm-shadow); animation:pmUp .4s both; transition:transform .12s;
 }
-#screen-admin .admin-userrow .name{ font-weight:800; }
+#screen-admin .admin-userrow .name{ font-weight:600; }
 #screen-admin .admin-userrow::before{
   content:""; display:block; height:3px; margin:-1px -1px 12px; border-radius:18px 18px 0 0;
   background:linear-gradient(90deg,var(--red),transparent);
 }
-#screen-admin .pill{ font-weight:800; letter-spacing:.3px; }
+#screen-admin .pill{ font-weight:600; letter-spacing:.3px; }
 
 /* ---------- Form controls ---------- */
 #screen-admin .field input, #screen-admin .field textarea, #screen-admin .field select,
@@ -107,13 +107,13 @@ body.dark-mode #screen-admin, body.dark-mode #screen-admin-user-detail, body.dar
 #screen-admin .field input:focus, #screen-admin .field textarea:focus, #screen-admin .field select:focus{
   outline:none; border-color:var(--red); box-shadow:var(--pm-ring);
 }
-#screen-admin .field label{ font-size:11px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); }
+#screen-admin .field label{ font-size:11px; font-weight:600; letter-spacing:.6px; text-transform:none; color:var(--muted); }
 #screen-admin .btn:not(.line){
   border-radius:16px; background:linear-gradient(135deg,var(--red),var(--red-dark)); box-shadow:0 14px 24px -14px var(--red);
   transition:transform .12s, box-shadow .2s;
 }
 #screen-admin .btn:not(.line):active{ transform:scale(.97); }
-#screen-admin .btn-ghost{ border-radius:12px; font-weight:700; }
+#screen-admin .btn-ghost{ border-radius:12px; font-weight:600; }
 #screen-admin .empty{ border:1.5px dashed var(--line); border-radius:20px; background:linear-gradient(180deg,var(--card),transparent); }
 
 /* floating Chats button */
