@@ -1255,6 +1255,59 @@ async function downloadAdsInvoice(){
 // threading extra parameters through a function other screens also call.
 // computeInvoice() and mapInvoiceRow() themselves ARE reused as-is since
 // they're pure functions that only touch the row/items passed in.
+/*sb-callout*/
+const sbCalloutPlugin = {
+  id:'sbCallout',
+  beforeDatasetsDraw(chart, args, o){
+    const {ctx, chartArea:a, scales:{y}} = chart; if(!a||!y) return;
+    const dark = document.body.classList.contains('dark-mode');
+    ctx.save(); ctx.strokeStyle = dark?'rgba(255,255,255,.08)':'rgba(0,0,0,.07)'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
+    for(let i=0;i<=3;i++){ const py = a.top + (a.bottom-a.top)*i/3; ctx.beginPath(); ctx.moveTo(a.left,py); ctx.lineTo(a.right,py); ctx.stroke(); }
+    ctx.restore();
+  },
+  afterDatasetsDraw(chart, args, o){
+    const {ctx, chartArea:a} = chart; if(!a) return;
+    const meta = chart.getDatasetMeta(0), pts = meta.data, vals = chart.data.datasets[0].data;
+    const color = o.color||'#C0392B', names = o.names||chart.data.labels, fmt = o.fmt||(v=>String(v));
+    const dark = document.body.classList.contains('dark-mode');
+    const act = chart.tooltip && chart.tooltip.opacity ? chart.tooltip.dataPoints[0].dataIndex : -1;
+    const pill = (txt, x, y, dx)=>{
+      ctx.font='700 11px system-ui,sans-serif';
+      const w = ctx.measureText(txt).width+16, h=22;
+      let px = x + (dx>0?0:dx<0?-w:-w/2); px = Math.max(2, Math.min(chart.width-w-2, px));
+      const py = y-h;
+      ctx.fillStyle = dark?'#1f1b19':'#fff'; ctx.strokeStyle = color; ctx.lineWidth=1.2;
+      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(px,py,w,h,7); else ctx.rect(px,py,w,h); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = dark?'#f3ece8':'#2a1f1c'; ctx.textBaseline='middle'; ctx.textAlign='left';
+      ctx.fillText(txt, px+8, py+h/2+0.5);
+    };
+    const marker = (p)=>{ ctx.beginPath(); ctx.arc(p.x,p.y,4.5,0,7); ctx.fillStyle=dark?'#1f1b19':'#fff'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=color; ctx.stroke(); };
+    ctx.save();
+    // hover crosshair
+    if(act>=0 && pts[act]){
+      const p = pts[act];
+      ctx.setLineDash([3,3]); ctx.strokeStyle=color; ctx.globalAlpha=.55; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(p.x,a.top-6); ctx.lineTo(p.x,a.bottom); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha=1; marker(p);
+      pill(names[act]+' · '+fmt(vals[act]), p.x, a.top-10, 0);
+    }
+    // callouts: highest + lowest (non-zero) month
+    let hi=-1, lo=-1;
+    vals.forEach((v,i)=>{ if(v>0){ if(hi<0||v>vals[hi]) hi=i; if(lo<0||v<vals[lo]) lo=i; } });
+    const list = hi>=0 ? (hi===lo ? [[hi,'Peak']] : [[hi,'Peak'],[lo,'Low']]) : [];
+    list.forEach(([i,tag])=>{
+      if(i===act || !pts[i]) return;
+      const p = pts[i];
+      const up = tag==='Peak' ? 26 : 22;
+      const dx = p.x > chart.width*0.7 ? -1 : (p.x < chart.width*0.3 ? 1 : 0);
+      ctx.strokeStyle=color; ctx.lineWidth=1; ctx.globalAlpha=.7;
+      ctx.beginPath(); ctx.moveTo(p.x,p.y-5); ctx.lineTo(p.x,Math.max(26,p.y-up)); ctx.stroke(); ctx.globalAlpha=1;
+      marker(p);
+      pill(tag+' · '+names[i]+' '+fmt(vals[i]), p.x, Math.max(26,p.y-up), dx);
+    });
+    ctx.restore();
+  }
+};
 let adminRevChartInstance = null;
 function renderAdminRevenueChart(data){
   const canvas = $('admin-rev-chart');
@@ -1293,6 +1346,7 @@ function renderAdminRevenueChart(data){
   grad.addColorStop(1,'rgba(6, 182, 212, 0.0)');
   adminRevChartInstance = new Chart(ctx, {
       type: 'line',
+      plugins: [sbCalloutPlugin],
       data: {
         labels: monthLabels,
         datasets: [{
@@ -1316,9 +1370,11 @@ function renderAdminRevenueChart(data){
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        layout: { padding: { top: 44, right: 6 } },
         interaction: { mode: 'index', intersect: false },
         animation: { duration: 900, easing: 'easeOutCubic' },
         plugins: {
+          sbCallout: { color:'#06b6d4', names: monthLabels, fmt: v=>rupee(v) },
           legend: { display: false },
           tooltip: {
             enabled: false,
@@ -3493,16 +3549,17 @@ function renderRepFlowChart(monthKeys, monthLabels, monthNames, vals){
   wrap.style.width = chartWidth+'px';
   if(repChartInstance){ repChartInstance.destroy(); repChartInstance=null; }
   const canvas = $('rep-chart');
-  canvas.width = chartWidth; canvas.height = 140;
+  canvas.width = chartWidth; canvas.height = 180;
   const ctx = canvas.getContext('2d');
   const isDark = document.body.classList.contains('dark-mode');
   const redRGB = '192,57,43';
-  const grad = ctx.createLinearGradient(0,0,0,140);
+  const grad = ctx.createLinearGradient(0,0,0,180);
   grad.addColorStop(0, `rgba(${redRGB},0.32)`);
   grad.addColorStop(0.7, `rgba(${redRGB},0.05)`);
   grad.addColorStop(1, `rgba(${redRGB},0.0)`);
   repChartInstance = new Chart(ctx, {
       type: 'line',
+      plugins: [sbCalloutPlugin],
       data: {
         labels: monthLabels,
         datasets: [
@@ -3516,6 +3573,7 @@ function renderRepFlowChart(monthKeys, monthLabels, monthNames, vals){
       },
       options: {
         responsive: false,
+        layout: { padding: { top: 44, right: 6 } },
         interaction: { mode:'index', intersect:false },
         animation: { duration: 700, easing: 'easeOutCubic' },
         onClick: (evt, elements)=>{
@@ -3523,6 +3581,7 @@ function renderRepFlowChart(monthKeys, monthLabels, monthNames, vals){
           if(idx!==null) toggleMonthlyPayments(monthKeys[idx]);
         },
         plugins: {
+          sbCallout: { color:'#C0392B', names: monthNames.map(n=>String(n).split(' ')[0].slice(0,3)+' '+String(n).split(' ').slice(-1)[0].slice(-2)), fmt: v=>rupee(v) },
           legend: { display:false },
           tooltip: {
             enabled:false,
