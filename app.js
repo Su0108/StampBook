@@ -3081,9 +3081,27 @@ function ciSyncClientList(){
       +'<div style="font-size:12.5px;color:var(--muted);margin-top:2px">'+(c.phone?esc(c.phone):'No phone saved')+'</div></button>';
   }).join('');
 }
+function ciRenderCurrent(){
+  const sel = $('ci-client'); if(!sel) return;
+  const c = clients.find(x=>String(x.id)===String(sel.value));
+  $('ci-client-name').textContent = c ? c.name : (clients.length ? 'Select a client' : 'No client yet — tap Add');
+  $('ci-client-sub').textContent = c ? (c.phone || 'No phone saved') : '';
+  $('ci-client-sub').style.display = c ? 'block' : 'none';
+  const chev = $('ci-client-chev'); if(chev && typeof ic==='function') chev.innerHTML = ic('chevron',16);
+}
+function ciTogglePanel(force){
+  const p = $('ci-client-panel'); if(!p) return;
+  const open = (typeof force==='boolean') ? force : p.style.display==='none';
+  p.style.display = open ? 'block' : 'none';
+  $('ci-client-current').setAttribute('aria-expanded', open ? 'true' : 'false');
+  $('ci-client-chev').style.transform = open ? 'rotate(90deg)' : '';
+  if(open){ ciSyncClientList(); }
+}
 function ciPickClient(id){
   $('ci-client').value = id;
-  ciSyncClientList();
+  if($('ci-client-search')) $('ci-client-search').value = '';
+  ciRenderCurrent();
+  ciTogglePanel(false);
 }
 function renderCreateScreen(){
   $('ci-date').value = todayISO();
@@ -3091,7 +3109,10 @@ function renderCreateScreen(){
   const sel = $('ci-client');
   sel.innerHTML = clients.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
   if($('ci-client-search')) $('ci-client-search').value = '';
-  ciSyncClientList();
+  const lastInv = invoices.find(i=>clients.some(c=>String(c.id)===String(i.clientId)));
+  sel.value = lastInv ? lastInv.clientId : (clients[0] ? clients[0].id : '');
+  ciTogglePanel(false);
+  ciRenderCurrent();
   createItems = [{name:'',qty:1,price:0}];
   $('ci-discount').value = 0;
   $('ci-tax').value = Number(business.tax||0);
@@ -3139,8 +3160,8 @@ function mdrChargeFor(billedAmount){
   if(!business.mdrEnabled || billedAmount <= UPI_MDR_THRESHOLD) return 0;
   return Math.min(Math.round(billedAmount * UPI_MDR_RATE), UPI_MDR_CAP);
 }
-function showQuickAddClient(){ $('create-client-quickadd').style.display='block'; }
-function hideQuickAddClient(){ $('create-client-quickadd').style.display='none'; $('qc-name').value=''; $('qc-phone').value=''; $('qc-email').value=''; }
+function showQuickAddClient(){ $('create-client-picker').style.display='none'; $('create-client-quickadd').style.display='block'; const n=$('qc-name'); if(n) n.focus(); }
+function hideQuickAddClient(){ $('create-client-quickadd').style.display='none'; $('create-client-picker').style.display=''; $('qc-name').value=''; $('qc-phone').value=''; $('qc-email').value=''; }
 async function quickAddClient(){
   const name = $('qc-name').value.trim();
   if(!name){ alert('Please enter a client name.'); return; }
@@ -3157,8 +3178,9 @@ async function quickAddClient(){
   sel.innerHTML = clients.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
   sel.value = client.id;
   if($('ci-client-search')) $('ci-client-search').value = '';
-  ciSyncClientList();
   hideQuickAddClient();
+  ciTogglePanel(false);
+  ciRenderCurrent();
 }
 async function reserveNextInvoiceNumber(){
   for(let attempt=0; attempt<5; attempt++){

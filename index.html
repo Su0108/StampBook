@@ -39,6 +39,11 @@
 <link rel="stylesheet" href="admin-premium2.css?v=1">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"StampBook","applicationCategory":"BusinessApplication","operatingSystem":"Android, Web","description":"Free billing and invoicing app for Indian freelancers, shops and small businesses.","url":"https://stampbook.shop/","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@type":"Organization","name":"Mandal Industries","url":"https://stampbook.shop/"}}</script>
+<style>
+/* Home shortcuts: make them stand out */
+#home-shortcuts .qabtn{border-color:var(--red);font-weight:700}
+#home-shortcuts .qabtn .ic{background:var(--red);color:#fff}
+</style>
 </head>
 <body>
 <noscript><div id="seo-static"><h1>StampBook: free billing and invoice app for India</h1><p>Create invoices, track payments and get paid faster. Share invoices on WhatsApp and collect payment by UPI.</p><p><a href="features.html">Features</a> &middot; <a href="gst-calculator.html">GST Calculator</a> &middot; <a href="qr-code-generator.html">UPI QR Code Generator</a> &middot; <a href="blog/">Blog</a> &middot; <a href="faq.html">FAQ</a> &middot; <a href="download.html">Download</a> &middot; <a href="payments.html">Pricing</a> &middot; <a href="about.html">About</a> &middot; <a href="contact.html">Contact</a></p></div></noscript>
@@ -398,7 +403,6 @@
       <div class="row-icon" style="gap:10px;">
         <img id="home-logo-img" src="" alt="StampBook" style="width:34px;height:34px;object-fit:contain;flex:none;" />
         <div>
-          <div class="muted" style="font-size:12.5px;">Welcome back</div>
           <h1 id="home-username">Subhadip Mandal</h1>
         </div>
       </div>
@@ -418,10 +422,10 @@
       <div class="stat"><div class="muted" style="font-size:11px;">Clients</div><div class="v" id="home-clientcount">0</div></div>
     </div>
     <div class="qa" id="home-qa"></div>
+    <div class="section-head" style="padding-top:14px;"><h2>Shortcuts</h2></div>
+    <div class="qa" id="home-shortcuts"></div>
     <div class="section-head"><h2>Recent Invoices</h2><button class="link" onclick="goto('invoices')" id="home-viewall"></button></div>
     <div class="px" id="home-recent"></div>
-    <div class="section-head" style="padding-top:6px;"><h2>Shortcuts</h2></div>
-    <div class="qa" id="home-shortcuts"></div>
 
     <!-- AdSense banner: replace data-ad-client / data-ad-slot with your real values.
          Placed at the very bottom of Home, after everything the user actually
@@ -467,14 +471,17 @@
         <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Client Information</div>
         <div id="create-client-picker">
           <select id="ci-client" style="display:none"></select>
-          <div class="row" style="align-items:flex-end">
-            <div class="field" style="margin-bottom:0;flex:1">
-              <label>Select Client</label>
-              <input id="ci-client-search" type="search" placeholder="Search by name or phone" autocomplete="off" oninput="ciSyncClientList()">
-            </div>
-            <button class="btn ghost sm" style="width:auto;padding:0 14px;height:44px;flex:none" onclick="showQuickAddClient()" id="create-addclient-btn"></button>
+          <div class="row" style="align-items:center;gap:8px">
+            <button type="button" id="ci-client-current" onclick="ciTogglePanel()" aria-expanded="false" style="flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font:inherit;cursor:pointer">
+              <span style="min-width:0"><span id="ci-client-name" style="display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">No client yet</span><span id="ci-client-sub" class="muted" style="display:block;font-size:12.5px;margin-top:1px"></span></span>
+              <span id="ci-client-chev" style="flex:none;transition:transform .15s"></span>
+            </button>
+            <button class="btn ghost sm" style="width:auto;padding:0 14px;height:48px;flex:none" onclick="showQuickAddClient()" id="create-addclient-btn"></button>
           </div>
-          <div id="ci-client-list" style="margin-top:8px;max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)"></div>
+          <div id="ci-client-panel" style="display:none;margin-top:8px">
+            <input id="ci-client-search" type="search" placeholder="Search by name or phone" autocomplete="off" oninput="ciSyncClientList()" style="width:100%;margin-bottom:6px">
+            <div id="ci-client-list" style="max-height:200px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)"></div>
+          </div>
         </div>
         <div id="create-client-quickadd" style="display:none;margin-top:10px;">
           <div class="field"><input id="qc-name" placeholder="Client name *"></div>
@@ -1372,10 +1379,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="demo.js"></script>
 <script src="core.js?v=6"></script>
-<script src="app.js?v=30"></script>
+<script src="app.js?v=31"></script>
 <script src="update.js"></script>
 <script src="extra.js"></script>
 <script src="getapp.js"></script>
+<script src="installpopup.js?v=1"></script>
 <script src="chat.js"></script>
 <script src="admin-premium.js"></script>
 <script src="tplpreview.js?v=2"></script>

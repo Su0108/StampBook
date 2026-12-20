@@ -3,6 +3,9 @@
   "target": {
     "namespace": "android_app",
     "package_name": "com.su0108.stampbook",
-    "sha256_cert_fingerprints": ["48:72:3C:2B:F9:82:8D:DA:7C:EB:31:9D:64:4C:B0:CB:7F:F2:EB:AC:AE:76:8D:1E:C3:D8:63:33:26:0D:70:46"]
+    "sha256_cert_fingerprints": [
+      "2D:52:14:25:6F:31:75:B1:86:DF:C6:7F:C5:25:E4:0D:84:53:A7:58:CC:09:48:90:F8:5C:F9:A9:7B:9F:4F:3B",
+      "48:72:3C:2B:F9:82:8D:DA:7C:EB:31:9D:64:4C:B0:CB:7F:F2:EB:AC:AE:76:8D:1E:C3:D8:63:33:26:0D:70:46"
+    ]
   }
 }]
