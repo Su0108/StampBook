@@ -1,5 +1,5 @@
 // StampBook service worker: cache the app shell, never cache API/ads/auth calls.
-const V = 'sb-shell-v13';
+const V = 'sb-shell-v14';
 const SHELL = ['index.html','app.js?v=31','core.js?v=6','style.min.css?v=6'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(()=>{})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
