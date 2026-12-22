@@ -579,7 +579,7 @@
 
   <!-- 9b. ADD EXPENSE -->
   <div class="screen" id="screen-addexpense">
-    <div class="topbar"><div class="backrow"><div class="iconbtn" onclick="goto('reports')" id="addexp-back"></div><h1>Add Expense</h1></div></div>
+    <div class="topbar"><div class="backrow"><div class="iconbtn" onclick="goto('expenses')" id="addexp-back"></div><h1>Add Expense</h1></div></div>
     <div class="px">
       <div class="field"><label>Category</label>
         <select id="ex-category"><option>Software &amp; Tools</option><option>Travel</option><option>Office Supplies</option><option>Marketing</option><option>Other</option></select>
@@ -650,7 +650,7 @@
       <div class="card" style="margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div><div style="font-size:13px;font-weight:700;">Expenses</div><div class="muted" style="font-size:11.5px;margin-top:2px;" id="rep-expense-total">₹0 total</div></div>
-          <button class="link" onclick="goto('addexpense')" id="rep-add-expense"></button>
+          <span style="display:flex;gap:14px;align-items:center"><button class="link" onclick="goto('expenses')">View all</button><button class="link" onclick="goto('addexpense')" id="rep-add-expense"></button></span>
         </div>
       </div>
       <div style="font-size:14px;font-weight:800;margin-bottom:10px;" id="rep-top-title">Top Clients</div>
@@ -1379,10 +1379,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="demo.js"></script>
 <script src="core.js?v=6"></script>
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 <script src="update.js"></script>
 <script src="extra.js"></script>
 <script src="getapp.js"></script>
+<script src="expenses.js?v=1"></script>
 <script src="bizsetup.js?v=2"></script>
 <script src="installpopup.js?v=1"></script>
 <script src="chat.js"></script>
@@ -1390,7 +1391,7 @@
 <script src="tplpreview.js?v=2"></script>
 <script src="hero-premium.js"></script>
 <script src="admin-premium2.js"></script>
-<script src="guest.js"></script>
+<script src="guest.js?v=1"></script>
 <script src="helpmore.js"></script>
 <script src="autosave.js"></script>
 </body>

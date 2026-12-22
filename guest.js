@@ -82,5 +82,32 @@
   ['features','pricing','about'].forEach(function(n){
     var e = document.getElementById(n + '-back'); if(e) e.innerHTML = ic('back',18);
   });
+  // ---- demo polish: profile + sharing ----
+  var _logout = window.doLogout;
+  window.doLogout = function(){ if(isDemo()){ goto('login'); return; } return _logout.apply(this, arguments); };
+  var _share = window.shareInvoice;
+  window.shareInvoice = function(){
+    if(isDemo()){ try{ showToast('This is sample data. Log in to share real invoices.'); }catch(e){} return; }
+    return _share.apply(this, arguments);
+  };
+  function demoProfile(){
+    try{
+      var d = isDemo(), b = document.getElementById('logout-btn');
+      if(b){
+        b.innerHTML = d ? ic('user',16) + ' Log In' : ic('logout',16) + ' Log Out';
+        b.className = d ? 'btn' : 'btn line';
+        b.style.cssText = d ? 'margin-top:6px;' : 'color:var(--red);border-color:var(--red-100);margin-top:6px;';
+      }
+      ['menu-editprofile','menu-turnoffads','menu-notif'].forEach(function(id){
+        var e = document.getElementById(id), row = e && e.closest('.menurow');
+        if(row) row.style.display = d ? 'none' : '';
+      });
+    }catch(e){}
+  }
+  var _goto2 = window.goto;
+  window.goto = function(){ var r = _goto2.apply(this, arguments); demoProfile(); return r; };
+  var _paint = window.paintStaticChrome;
+  if(typeof _paint === 'function') window.paintStaticChrome = function(){ var r = _paint.apply(this, arguments); demoProfile(); return r; };
+  demoProfile();
   try{ decorate(); }catch(e){}
 })();

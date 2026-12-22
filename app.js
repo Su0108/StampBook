@@ -636,7 +636,9 @@ function paintStaticChrome(){
   $('home-shortcuts').innerHTML = `
 <div class="qabtn" onclick="goto('clients')"><div class="ic">${ic('users',17)}</div>Clients</div>
 <div class="qabtn" onclick="goto('payments')"><div class="ic">${ic('card',17)}</div>Payments</div>
+<div class="qabtn" onclick="goto('expenses')"><div class="ic">${ic('receipt',17)}</div>Expenses</div>
 <div class="qabtn" onclick="goto('history')"><div class="ic">${ic('calendar',17)}</div>History</div>`;
+  $('home-shortcuts').style.gridTemplateColumns = 'repeat(4,1fr)';
   $('plus-options').innerHTML = `
 <div class="sheet-opt" onclick="closePlusSheet();goto('create')"><div class="ic">${ic('invoice',19)}</div><div><div class="t">Create Invoice</div><div class="s">Bill a client for work done</div></div></div>
 <div class="sheet-opt" onclick="closePlusSheet();openAddClient()"><div class="ic">${ic('users',19)}</div><div><div class="t">Add Client</div><div class="s">Save contact &amp; billing details</div></div></div>
@@ -3526,7 +3528,7 @@ async function saveExpense(btn){
     if(error){ alert('Could not save expense: '+error.message); return; }
     expenses.unshift({ id:data.id, category:row.category, date:row.date, amount, note:row.notes });
     showToast('Expense added');
-    goto('reports');
+    goto('expenses');
   } finally {
     releaseSubmit('saveExpense', btn);
   }
