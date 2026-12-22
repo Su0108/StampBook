@@ -5,7 +5,7 @@
   var s = document.createElement('div');
   s.className = 'screen'; s.id = 'screen-expenses';
   s.innerHTML =
-    '<div class="topbar"><div class="backrow"><div class="iconbtn" onclick="goto(\'reports\')" id="exp-back"></div><h1>Expenses</h1></div>'
+    '<div class="topbar"><div class="backrow"><div class="iconbtn" onclick="backFrom(\'expenses\')" id="exp-back"></div><h1>Expenses</h1></div>'
     + '<div class="iconbtn solid" onclick="goto(\'addexpense\')" id="exp-add"></div></div>'
     + '<div class="px">'
     + '<div class="card" style="margin-bottom:12px"><div class="muted" style="font-size:12px" id="exp-sum-label">Total expenses</div>'
@@ -63,8 +63,15 @@
     renderExpenses();
   };
 
+  // remember where Expenses / History were opened from, so Back returns there (Home by default)
+  var cameFrom = {};
+  window.backFrom = function(name){ goto(cameFrom[name] === 'reports' ? 'reports' : 'home'); };
   var _goto = window.goto;
   window.goto = function(name){
+    if(name === 'expenses' || name === 'history'){
+      var cur = document.querySelector('.screen.active'), id = cur ? cur.id.replace('screen-','') : '';
+      if(id && id !== 'expenses' && id !== 'addexpense' && id !== 'history') cameFrom[name] = id;
+    }
     var r = _goto.apply(this, arguments);
     if(name === 'expenses') renderExpenses();
     return r;
