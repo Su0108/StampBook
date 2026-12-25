@@ -94,3 +94,30 @@ jobs:
           files: |
             StampBook.apk
             www.zip
+
+      # ---- Website (stampbook.shop) ----
+      # The source repo is private and GitHub Free cannot serve Pages from a private repo,
+      # so the built website is pushed to the public APK repo, which serves it with GitHub Pages.
+      - name: Assemble website files
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir site
+          cp -r www/. site/
+          cp -r assets site/ 2>/dev/null || true
+          cp -r .well-known site/
+          for f in robots.txt sitemap.xml ads.txt _headers google57576b9e662fd99c.html; do cp "$f" site/ 2>/dev/null || true; done
+          rm -f site/app.min.js site/core.min.js
+          touch site/.nojekyll
+      - name: Publish website to the public repo
+        if: github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          external_repository: ${{ env.APK_REPO }}
+          personal_token: ${{ secrets.APK_REPO_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./site
+          cname: stampbook.shop
+          force_orphan: true
+          enable_jekyll: false
+          user_name: 'github-actions[bot]'
+          user_email: '41898282+github-actions[bot]@users.noreply.github.com'
