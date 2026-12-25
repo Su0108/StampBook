@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+env:
+  # Public repo that only holds the APK / OTA bundle (source code can stay private)
+  APK_REPO: Su0108/StampBook-APK
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -47,11 +50,11 @@ jobs:
           (cd android/app/src/main/assets/public && zip -qr "$GITHUB_WORKSPACE/www.zip" .)
           N=${{ github.run_number }}
           MIN=$N
-          curl -s https://api.github.com/repos/${{ github.repository }}/releases/latest > prev.json || true
-          PREV_TAG=$(jq -r '.tag_name // empty' prev.json 2>/dev/null || true)
+          curl -s -H "Authorization: Bearer ${{ secrets.APK_REPO_TOKEN }}" https://api.github.com/repos/${{ env.APK_REPO }}/releases/latest > prev.json || true
+          PREV_SRC=$(jq -r '.body // empty' prev.json 2>/dev/null | grep -o 'src=[0-9a-f]*' | head -1 | cut -d= -f2 || true)
           PREV_MIN=$(jq -r '.body // empty' prev.json 2>/dev/null | grep -o 'minApk=[0-9]*' | head -1 | cut -d= -f2 || true)
-          if [ -n "$PREV_TAG" ] && [ -n "$PREV_MIN" ] && git rev-parse -q --verify "refs/tags/$PREV_TAG" >/dev/null; then
-            if git diff --quiet "$PREV_TAG" HEAD -- android package.json package-lock.json capacitor.config.json; then
+          if [ -n "$PREV_SRC" ] && [ -n "$PREV_MIN" ] && git cat-file -e "$PREV_SRC^{commit}" 2>/dev/null; then
+            if git diff --quiet "$PREV_SRC" HEAD -- android package.json package-lock.json capacitor.config.json; then
               MIN=$PREV_MIN
             fi
           fi
@@ -61,14 +64,33 @@ jobs:
         with:
           name: StampBook-apk
           path: StampBook.apk
-      - uses: softprops/action-gh-release@v2
+      - name: Publish release to the public APK repo
         if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: ${{ env.APK_REPO }}
+          token: ${{ secrets.APK_REPO_TOKEN }}
+          tag_name: v${{ github.run_number }}
+          name: StampBook v${{ github.run_number }}
+          body: |
+            Web bundle build ${{ github.run_number }}
+            minApk=${{ steps.ota.outputs.min }}
+            src=${{ github.sha }}
+          files: |
+            StampBook.apk
+            www.zip
+      # TEMPORARY (migration): old app versions still look for updates in this repo.
+      # Delete this step before making this repo private, once most users have updated.
+      - name: Publish release here too (for old app versions)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
           name: StampBook v${{ github.run_number }}
           body: |
             Web bundle build ${{ github.run_number }}
             minApk=${{ steps.ota.outputs.min }}
+            src=${{ github.sha }}
           files: |
             StampBook.apk
             www.zip

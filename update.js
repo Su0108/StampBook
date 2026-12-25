@@ -1,7 +1,7 @@
 (function(){
   var cap = window.Capacitor;
   if(!(cap && cap.isNativePlatform && cap.isNativePlatform())) return;
-  var REPO = 'Su0108/StampBook';
+  var REPO = 'Su0108/StampBook-APK';
   var STARTED = 'sb_update_started';
   var busy = false;
 

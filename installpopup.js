@@ -16,7 +16,7 @@
   // Don't interrupt a client who opened a payment link.
   function onPaymentLink(){ return /^#\/(p|pay|invoice)\//.test(location.hash) || (typeof publicInvoiceView !== 'undefined' && publicInvoiceView); }
 
-  var APK = 'https://github.com/Su0108/StampBook/releases/latest/download/StampBook.apk';
+  var APK = 'https://github.com/Su0108/StampBook-APK/releases/latest/download/StampBook.apk';
 
   function close(){ var el = document.getElementById('sb-install-pop'); if(el) el.remove(); }
   function show(){

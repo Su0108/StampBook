@@ -2,7 +2,7 @@
   var cap = window.Capacitor;
   if(cap && cap.isNativePlatform && cap.isNativePlatform()) return;
   if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
-  var APK = 'https://github.com/Su0108/StampBook/releases/latest/download/StampBook.apk';
+  var APK = 'https://github.com/Su0108/StampBook-APK/releases/latest/download/StampBook.apk';
   window.getThisApp = function(){
     try{ showToast('Downloading. Open the file and tap Install.'); }catch(e){}
     window.location.href = APK;
