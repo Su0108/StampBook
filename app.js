@@ -1056,6 +1056,7 @@ async function payForAdsRemoval(){
     await loadRazorpayScript();
     setBtnBusy('ads-pay-btn', false);
     const rzp = new Razorpay({
+        ...rzpWebviewOpts(),
         key: order.key_id || platformAdsSettings.razorpay_key_id,
         amount: order.amount || amount*100,
         currency: order.currency || 'INR',
@@ -3005,6 +3006,11 @@ function loadRazorpayScript(){
     });
   return razorpayScriptPromise;
 }
+// Razorpay inside the Android app (WebView): needs webview_intent so UPI apps can be opened.
+function rzpWebviewOpts(){
+  try{ if(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) return { webview_intent: true }; }catch(e){}
+  return {};
+}
 async function payViaRazorpay(invId, btn){
   setBtnLoading(btn, true);
   try{
@@ -3021,6 +3027,7 @@ async function payViaRazorpay(invId, btn){
     await loadRazorpayScript();
     setBtnLoading(btn, false);
     const rzp = new Razorpay({
+        ...rzpWebviewOpts(),
         key: order.key_id,
         order_id: order.order_id,
         amount: order.amount,
