@@ -482,6 +482,7 @@ let currentClientId = null;
 let clientTab = 'invoices';
 let editingClientId = null;
 let createItems = [{name:'',qty:1,price:0}];
+let editingInvoiceId = null;
 let invFilter = 'All';
 let histFilter = 'All';
 const $ = (id) => document.getElementById(id);
@@ -654,6 +655,8 @@ const CHROMELESS_SCREENS = ['splash','login','register','otp','admin','admin-use
 function goto(name, opts){
   opts = opts || {};
   const auth = getAuth();
+  if(auth && publicInvoiceView && name!=='invoice-detail'){ publicInvoiceView = false; publicActiveGateway = null; publicUpiClaimedAt = null; }
+  if(name!=='create') editingInvoiceId = null;
   const isPublicInvoiceRoute = name==='invoice-detail' && publicInvoiceView;
   if(!auth && !['splash','login','register','otp'].includes(name) && !isPublicInvoiceRoute){
     name = 'login';
@@ -2074,7 +2077,7 @@ async function doAdminDeleteUser(userId){
   goto('admin');
   renderAdmin();
 }
-function openInvoice(id){ currentInvoiceId = id; goto('invoice-detail'); }
+function openInvoice(id){ publicInvoiceView = false; publicActiveGateway = null; publicUpiClaimedAt = null; currentInvoiceId = id; goto('invoice-detail'); }
 function openClient(id){ currentClientId = id; clientTab='invoices'; goto('client-detail'); }
 function toggleSearch(kind){
   const box = $(kind+'-search');
@@ -2195,6 +2198,7 @@ function renderInvoiceDetail(){
   let actionsHtml = '';
   let cancelHtml = '';
   let deleteHtml = '';
+  let editHtml = '';
   if(!publicInvoiceView){
     if(inv.stage==='draft'){
       actionsHtml = `<button class="btn" style="margin-top:14px;" onclick="markAsSent('${inv.id}')">${ic('send',15)} Send Invoice</button>`;
@@ -2204,6 +2208,9 @@ function renderInvoiceDetail(){
     }
     if(inv.stage!=='cancelled' && inv.status!=='Paid'){
       cancelHtml = `<button class="btn line" style="margin-top:10px;color:var(--red);" onclick="cancelInvoice('${inv.id}')">${ic('ban',15)} Cancel Invoice</button>`;
+    }
+    if(inv.stage!=='cancelled'){
+      editHtml = `<button class="btn line" style="margin-top:10px;" onclick="editInvoice('${inv.id}')">${ic('edit',15)} Edit Invoice</button>`;
     }
     deleteHtml = `<button class="btn line" style="margin-top:10px;color:var(--red);border-color:var(--red-100);" onclick="deleteInvoice('${inv.id}')">${ic('trash',15)} Delete Invoice</button>`;
   }
@@ -2264,6 +2271,7 @@ ${inv.extraCharges.map(c=>`<div class="trow"><span>${c.label}</span><span>${rupe
 </div>
 ${payHtml}
 ${actionsHtml}
+${editHtml}
 ${cancelHtml}
 ${deleteHtml}
 ${!publicInvoiceView ? adInFeedHtml('9975378118','-gw-3+1f-3d+2z') : ''}
@@ -3128,8 +3136,43 @@ function renderCreateScreen(){
   $('ci-charge').value = 0;
   $('ci-charge-reason').value = '';
   hideQuickAddClient();
+  const editInv = editingInvoiceId ? invoices.find(i=>i.id===editingInvoiceId) : null;
+  if(editInv){
+    const sp = splitInvoiceItems(editInv.items||[]);
+    $('ci-date').value = editInv.date || todayISO();
+    $('ci-duedate').value = editInv.dueDate || todayISO();
+    if(!clients.some(c=>String(c.id)===String(editInv.clientId))){
+      $('ci-client').innerHTML += `<option value="${editInv.clientId}">${(clientById(editInv.clientId)||{}).name||editInv.clientId}</option>`;
+    }
+    $('ci-client').value = editInv.clientId;
+    ciRenderCurrent();
+    createItems = sp.lineItems.map(i=>({name:i.name, qty:Number(i.qty), price:Number(i.price)}));
+    if(!createItems.length) createItems = [{name:'',qty:1,price:0}];
+    $('ci-discount').value = Number(editInv.discount||0);
+    let taxRate = 0, charge = 0, reason = '';
+    sp.extraCharges.forEach(c=>{
+      const m = /^Tax \(([\d.]+)%\)$/.exec(c.label||'');
+      if(m) taxRate = Number(m[1]);
+      else if(/^UPI MDR/.test(c.label||'')) { /* recomputed on save */ }
+      else { charge += Number(c.amount||0); reason = reason || c.label; }
+    });
+    $('ci-tax').value = taxRate;
+    $('ci-charge').value = charge;
+    $('ci-charge-reason').value = (reason==='Additional Charge') ? '' : (reason||'');
+  }
+  const h = document.querySelector('#screen-create h1'); if(h) h.textContent = editInv ? 'Edit '+editInv.id : 'Create Invoice';
+  const nr = $('ci-new-btns'), er = $('ci-edit-btns');
+  if(nr) nr.style.display = editInv ? 'none' : '';
+  if(er) er.style.display = editInv ? '' : 'none';
   renderCreateItems();
   calcCreateTotals();
+}
+function editInvoice(id){
+  const inv = invoices.find(i=>i.id===id);
+  if(!inv) return;
+  if(inv.stage==='cancelled'){ alert('A cancelled invoice cannot be edited.'); return; }
+  editingInvoiceId = id;
+  goto('create');
 }
 function renderCreateItems(){
   const itemHead = `<div class="item-head-hint">Qty = how many units you are billing (pieces, hours, kg…). Rate = price of 1 unit.</div>
@@ -3231,6 +3274,25 @@ async function saveInvoice(stage, btn){
     if(mdr>0) items.push(makeChargeItem('UPI MDR (0.4%)', mdr));
     const date = $('ci-date').value;
     const dueDate = $('ci-duedate').value;
+    if(editingInvoiceId){
+      const eid = editingInvoiceId;
+      const cur = invoices.find(i=>i.id===eid);
+      if(!cur){ alert('Invoice not found.'); return; }
+      const { error:upErr } = await sb.from('invoices').update({ client_id:clientId, date, due_date:dueDate, discount }).eq('id', eid);
+      if(upErr){ alert('Could not save changes: '+upErr.message); return; }
+      const { error:delErr } = await sb.from('invoice_items').delete().eq('invoice_id', eid);
+      if(delErr){ alert('Could not save items: '+delErr.message); return; }
+      const { error:insErr } = await sb.from('invoice_items').insert(items.map((it,idx)=>({
+        invoice_id:eid, user_id:currentAuth.id, name:it.name, qty:it.qty, price:it.price, position:idx
+      })));
+      if(insErr){ alert('Could not save items: '+insErr.message+' — please edit again and save.'); return; }
+      Object.assign(cur, { clientId, date, dueDate, discount, items });
+      logActivity('Invoice '+eid+' edited', (clientById(clientId)||{}).name+' · '+rupee(total), 'due', 'edited');
+      showToast('Invoice '+eid+' updated');
+      editingInvoiceId = null;
+      openInvoice(eid);
+      return;
+    }
     let id, reservedNo;
     for(let attempt=0; attempt<5; attempt++){
       try{
