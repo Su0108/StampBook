@@ -32,7 +32,8 @@
 <meta name="theme-color" content="#C0392B">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <link rel="icon" id="app-favicon" href="" />
-<link rel="stylesheet" href="style.min.css?v=6">
+<link rel="stylesheet" href="style.min.css?v=7">
+    <link rel="stylesheet" href="premium.css?v=1">
 <link rel="stylesheet" href="hero-premium.css?v=2">
 <link rel="stylesheet" href="admin-modern.css?v=1">
 <link rel="stylesheet" href="admin-premium.css?v=1">
@@ -1382,7 +1383,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="demo.js"></script>
 <script src="core.js?v=6"></script>
-<script src="app.js?v=36"></script>
+<script src="app.js?v=37"></script>
 <script src="update.js"></script>
 <script src="extra.js"></script>
 <script src="getapp.js?v=2"></script>
@@ -1397,5 +1398,26 @@
 <script src="guest.js?v=1"></script>
 <script src="helpmore.js"></script>
 <script src="autosave.js"></script>
-</body>
+
+    <script>
+    /*premium-fab-magnet*/
+    (function(){
+      if(!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+      document.addEventListener('mousemove', function(e){
+        document.querySelectorAll('.fab').forEach(function(fab){
+          var r = fab.getBoundingClientRect();
+          var cx = r.left + r.width/2, cy = r.top + r.height/2;
+          var dx = e.clientX - cx, dy = e.clientY - cy;
+          var dist = Math.hypot(dx, dy);
+          if(dist < 80){
+            var pull = (1 - dist/80) * 8;
+            fab.style.transform = 'translate(' + (dx/dist*pull||0) + 'px,' + (dy/dist*pull||0) + 'px)';
+          } else {
+            fab.style.transform = '';
+          }
+        });
+      });
+    })();
+    </script>
+  </body>
 </html>
