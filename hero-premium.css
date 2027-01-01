@@ -32,7 +32,7 @@
   font-size:40px; line-height:1.05; font-weight:800; letter-spacing:-1.4px; margin-top:10px; font-variant-numeric:tabular-nums;
   text-shadow:0 6px 24px rgba(60,8,4,.35);
 }
-.hero .amt .cur{ font-size:.55em; font-weight:700; vertical-align:.42em; margin-right:3px; opacity:.85; letter-spacing:0; }
+
 
 /* collection progress */
 .hero .hz-prog{ margin-top:16px; }

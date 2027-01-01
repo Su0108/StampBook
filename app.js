@@ -2087,16 +2087,22 @@ function openPlusSheet(){ $('plus-overlay').classList.add('active'); }
 function closePlusSheet(){ $('plus-overlay').classList.remove('active'); }
 function animateNumber(el, to){
   if(!el) return;
-  const from = 0;
+  to = Number(to)||0;
+  if(el._anim){ cancelAnimationFrame(el._anim); el._anim = 0; }
+  const from = (typeof el._animVal === 'number') ? el._animVal : 0;
+  if(from === to){ el._animVal = to; el.textContent = rupee(to); return; }
   const dur = 650;
   const start = performance.now();
   function tick(now){
     const p = Math.min((now-start)/dur, 1);
     const eased = 1 - Math.pow(1-p, 3);
-    el.textContent = rupee(from + (to-from)*eased);
-    if(p<1) requestAnimationFrame(tick);
+    const v = from + (to-from)*eased;
+    el._animVal = v;
+    el.textContent = rupee(v);
+    if(p<1){ el._anim = requestAnimationFrame(tick); }
+    else { el._anim = 0; el._animVal = to; el.textContent = rupee(to); }
   }
-  requestAnimationFrame(tick);
+  el._anim = requestAnimationFrame(tick);
 }
 function adInFeedHtml(slot, layoutKey){
   return `<div class="card adblock-wrap" style="margin-bottom:8px;padding:10px 12px;">
@@ -2145,6 +2151,7 @@ function renderHome(){
   }
   const t = totalsSummary();
   animateNumber($('home-total-billed'), t.billed);
+  window.__homeTotals = { billed:t.billed, received:t.received };
   $('home-received').textContent = rupee(t.received);
   $('home-due').textContent = rupee(t.due);
   $('home-count').textContent = t.count;
@@ -2828,11 +2835,32 @@ function downloadInvoicePDF(invId, btn){
     }, 30);
 }
 /*share-v2*/
+async function ensureInvoiceToken(invId){
+  const own = invoices.find(i=>i.id===invId);
+  if(!own || own.publicToken) return true;
+  try{
+    const { data } = await sb.from('invoices').select('public_token').eq('id', invId).maybeSingle();
+    if(data && data.public_token){ own.publicToken = data.public_token; try{ saveCachedData(); }catch(e){} return true; }
+  }catch(e){}
+  return false;
+}
+async function copyShareText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }catch(e){}
+  try{
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok;
+  }catch(e){ return false; }
+}
 async function shareInvoice(invId, kind, btn){
   const inv = computeInvoice(getDisplayInvoice(invId));
   const c = getDisplayClient(inv.clientId) || {};
   const business = getDisplayBusiness();
   if(btn) setBtnLoading(btn, true);
+  if(invoices.find(i=>i.id===invId) && !(await ensureInvoiceToken(invId))){
+    if(btn) setBtnLoading(btn, false);
+    showToast('Could not create the secure invoice link. Check your internet and try again.');
+    return;
+  }
   const link = await shortenLink(invoiceShareLink(invId));
   const text = `Invoice from ${business.name}\nClient: ${c.name||''}\nAmount: ${rupee(inv.total)} · ${inv.status}\nView & Pay: ${link}`;
   const copy = async ()=>{ try{ await navigator.clipboard.writeText(link); return true; }catch(e){ return false; } };
@@ -2850,12 +2878,14 @@ async function shareInvoice(invId, kind, btn){
     } else if(kind==='email'){
       const subject = encodeURIComponent(`Your invoice from ${business.name}`);
       window.location.href = `mailto:${c.email||''}?subject=${subject}&body=${encodeURIComponent(text)}`;
+    } else if(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.Share){
+      try{ await window.Capacitor.Plugins.Share.share({ title:'Invoice from '+business.name, text, dialogTitle:'Share invoice' }); }catch(e){}
     } else if(navigator.share){
       try{ await navigator.share({ title:'Invoice from '+business.name, text }); }catch(e){}
-    } else if(await copy()){
-      showToast('Link copied: '+link);
+    } else if(await copyShareText(text)){
+      showToast('Invoice details and link copied');
     } else {
-      prompt('Copy this link:', link);
+      prompt('Copy this text:', text);
     }
   } finally { if(btn) setBtnLoading(btn, false); }
 }
@@ -3293,7 +3323,7 @@ async function saveInvoice(stage, btn){
       openInvoice(eid);
       return;
     }
-    let id, reservedNo;
+    let id, reservedNo, newToken = '';
     for(let attempt=0; attempt<5; attempt++){
       try{
         reservedNo = await reserveNextInvoiceNumber();
@@ -3302,10 +3332,11 @@ async function saveInvoice(stage, btn){
         return;
       }
       id = business.prefix + '-' + reservedNo;
-      const { error:invErr } = await sb.from('invoices').insert({
+      const { data:insRow, error:invErr } = await sb.from('invoices').insert({
           id, user_id:currentAuth.id, client_id:clientId, stage: stage||'sent',
           date, due_date:dueDate, discount, paid:0
-        });
+        }).select('public_token').maybeSingle();
+      if(!invErr) newToken = (insRow && insRow.public_token) || '';
       if(!invErr) break;
       const isDupNo = invErr.code==='23505' || /duplicate key/i.test(invErr.message||'');
       if(!isDupNo || attempt===4){
@@ -3316,7 +3347,7 @@ async function saveInvoice(stage, btn){
     await sb.from('invoice_items').insert(items.map((it,idx)=>({
             invoice_id:id, user_id:currentAuth.id, name:it.name, qty:it.qty, price:it.price, position:idx
           })));
-    invoices.unshift({ id, clientId, stage: stage||'sent', date, dueDate, items, discount, paid:0 });
+    invoices.unshift({ id, clientId, stage: stage||'sent', date, dueDate, items, discount, paid:0, publicToken:newToken });
     logActivity('Invoice '+id+' created', (clientById(clientId)||{}).name+' · '+rupee(total), 'due', 'created');
     showToast('Invoice '+id+' saved');
     goto('invoices');

@@ -31,22 +31,16 @@
     return true;
   }
 
-  function style(){                                   // small ₹ on the big number
-    var amt = $('home-total-billed'); if(!amt || amt.querySelector('.cur') || amt.querySelector('.sk, [class*="skel"]')) return;
-    var t = amt.textContent.trim();
-    if(/^₹/.test(t) && !isNaN(num(t))){ amt.innerHTML = '<span class="cur">₹</span>' + t.replace(/^₹\s*/, ''); }
-  }
-
   function update(){
     if(!build()) return;
-    var a = num($('home-total-billed') && $('home-total-billed').textContent);
-    var r = num($('home-received') && $('home-received').textContent);
+    // use the real totals (not the on-screen text, which is mid count-up animation)
+    var T = window.__homeTotals; if(!T) return;
+    var a = Number(T.billed), r = Number(T.received);
     if(isNaN(a) || isNaN(r)) return;
-    var key = a + '|' + r; if(key === last) { style(); return; } last = key;
+    var key = a + '|' + r; if(key === last) return; last = key;
     var p = a > 0 ? Math.max(0, Math.min(100, Math.round(r / a * 100))) : 0;
     if(pctEl) pctEl.textContent = p + '%';
     if(fill) requestAnimationFrame(function(){ fill.style.width = p + '%'; });
-    style();
   }
   setInterval(function(){ try{ update(); }catch(e){} }, 600);
   document.addEventListener('DOMContentLoaded', function(){ try{ update(); }catch(e){} });
