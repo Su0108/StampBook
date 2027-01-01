@@ -448,6 +448,12 @@ body.dark-mode .btn-ghost{
 body.no-chrome .bottomnav{
   display:none
 }
+body.no-navbar .bottomnav{
+  display:none
+}
+body.no-navbar .screen{
+  padding-bottom:24px
+}
 #anchor-ad-bar{
   position:fixed;
   left:0;

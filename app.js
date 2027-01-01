@@ -652,6 +652,7 @@ function paintStaticChrome(){
   $('home-username').textContent = profile.name;
 }
 const CHROMELESS_SCREENS = ['splash','login','register','otp','admin','admin-user-detail','admin-notices'];
+const NAV_SCREENS = ['home','invoices','reports','profile'];
 function goto(name, opts){
   opts = opts || {};
   const auth = getAuth();
@@ -670,6 +671,7 @@ function goto(name, opts){
   target.classList.add('active');
   document.querySelectorAll('.navbtn[data-nav]').forEach(b=>b.classList.toggle('active', b.dataset.nav===name));
   document.body.classList.toggle('no-chrome', CHROMELESS_SCREENS.includes(name) || isPublicInvoiceRoute);
+  document.body.classList.toggle('no-navbar', !NAV_SCREENS.includes(name));
   const skel = dataLoading && !isPublicInvoiceRoute && showSkeleton(name);
   if(!skel && name==='home') renderHome();
   if(name==='admin-notices') fetchAdminNotices();
