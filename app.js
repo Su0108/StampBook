@@ -649,7 +649,27 @@ function paintStaticChrome(){
   $('profile-avatar').textContent = initial;
   $('profile-name').textContent = profile.name;
   $('profile-designation').textContent = profile.designation;
-  $('home-username').textContent = profile.name;
+  const _firstName = (profile.name || '').trim().split(/\s+/)[0] || profile.name || '';
+  $('home-username').textContent = 'Namaste, ' + _firstName;
+  try{
+    const _sub = $('home-substatus');
+    if(_sub){
+      if(window.__demoActive){
+        _sub.style.display = 'none';
+      } else {
+        _sub.style.display = 'flex';
+        const _verified = !!profile.phoneVerified;
+        const _native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+        let html = _verified
+          ? '<span style="display:flex;align-items:center;gap:3px;color:var(--green);">' + ic('check',13) + ' Registered</span>'
+          : '<span>Not verified</span>';
+        if(!_native){
+          html += '<span style="opacity:.45;">&middot;</span><a href="https://github.com/Su0108/StampBook-APK/releases/latest/download/StampBook.apk" style="color:var(--red);font-weight:700;text-decoration:none;">Download the app</a>';
+        }
+        _sub.innerHTML = html;
+      }
+    }
+  }catch(e){}
 }
 const CHROMELESS_SCREENS = ['splash','login','register','otp','admin','admin-user-detail','admin-notices'];
 const NAV_SCREENS = ['home','invoices','reports','profile'];
